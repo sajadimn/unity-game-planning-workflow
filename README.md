@@ -61,7 +61,7 @@ It asks for the game name and project folder, your references (videos, files, li
 - Checks everything compiles (install order, SDK notes and harmless console notices are in `reference/package-setup.md`).
 
 ### 5. Every later step
-1. **Plan:** the feature doc, tests, files, packages added or updated (old → new version), docs to update, assets needed and questions. It waits for your OK.
+1. **Plan:** the feature doc, tests, files, packages added, docs to update, assets needed and questions. It waits for your OK.
 2. **Tests first:** writes the tests, confirms they fail, commits `tests (red)`.
 3. **Code:** the simplest code that passes, commits `(green)`, then refactors.
 4. **Docs:** marks tests 🟢 and updates the feature doc, GDD, roadmap and `PROGRESS.md`.
@@ -69,7 +69,7 @@ It asks for the game name and project folder, your references (videos, files, li
 6. **Review:** say "Address the review on PR #N" and it fixes your comments with tests and replies.
 
 ### 6. Packages, any time
-Whenever a step needs a package the project doesn't have, or has at an older version, it downloads the latest release from GitHub, keeps one tarball per package, updates the manifest and brings in its dependencies. A package added to GitHub later is picked up automatically.
+Whenever a step needs a package the project doesn't have, it downloads the latest release from GitHub, adds it to the manifest and brings in its dependencies. Packages already in the project are not updated. A package added to GitHub later is picked up automatically.
 
 ### 7. Art and audio
 It never makes art or sound. When a step needs an asset it asks you to send it or approve a placeholder (`PH_<Asset>`), tracked under "Placeholders to replace" so none ships by mistake.

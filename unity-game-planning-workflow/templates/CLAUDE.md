@@ -21,7 +21,7 @@
 ## How to work
 
 1. **One step per session**, only the step <user> names.
-2. **Plan first:** feature doc, tests (IDs and method names), files, packages added or updated (old → new version), docs to update, assets needed, open questions. Wait for the OK; then do the routine work (branch, tests, commits, push, PR) without asking again.
+2. **Plan first:** feature doc, tests (IDs and method names), files, packages added, docs to update, assets needed, open questions. Wait for the OK; then do the routine work (branch, tests, commits, push, PR) without asking again.
 3. **TDD:** doc (FT sections 3–4) → red (tests fail, 🔴, commit `Step NN: tests (red)`) → green (simplest code; never change a test without agreement) → refactor → doc again (🟢, sections 4–7, status, PROGRESS, ROADMAP status). A bug fix starts with a failing test.
 4. **Tests** are named after their IDs (`FT05_01_…`) and tagged `[Property("Rule", "R-xx")]`. Every win and lose condition has a test; layouts are tested at 9:16, 9:19.5, 9:21 and 3:4. Run only new and edited tests unless asked.
 5. **Ready for review** = all feature-doc tests 🟢, 0 compile errors, docs updated, PR open with the manual checklist. ✅ only after <user> merges.

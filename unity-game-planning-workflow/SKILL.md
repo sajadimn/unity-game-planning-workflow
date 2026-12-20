@@ -61,15 +61,13 @@ Repos: `https://github.com/sajadimn/noname-oneup-<name>`. Each has GitHub Releas
 3. Map features to packages from this list. A package that is new since the last plan is considered like any other.
 4. Package names in this skill (page-manager, localization, utility, save…) are examples of how a job was done when the skill was written, never a complete or fixed list. When a package on GitHub does a job better or covers a job this skill does by hand, use that package and follow its README, even if this skill never names it.
 
-**Bring a package in, at its latest version, whenever a step needs it** (Step 00 for the packages its plan names, any later step for a package it needs that the project doesn't have yet or has at an older version):
+**Bring a package in, at its latest version, whenever a step needs it** (Step 00 for the packages the GDD needs, any later step for a package the project doesn't have yet). Packages already in the project are not updated by this skill.
 1. Latest release: `gh release view -R sajadimn/<repo> --json tagName,assets -q '.tagName, (.assets[] | select(.name | endswith(".tgz")) | .name)'`.
 2. Download it: `gh release download <tag> -R sajadimn/<repo> -p '*.tgz' -D LocalPackages`.
 3. Read its package id, version and dependencies from the tarball: `tar -xzOf LocalPackages/<file>.tgz package/package.json`.
-4. One tarball per package: remove the older tarball of the same package from `LocalPackages/`.
-5. Add or update the entry in `Packages/manifest.json`: `"<package id>": "file:../LocalPackages/<file>.tgz"`. Don't add a package that only helps installs from git URLs (such as `upm-git-dependency-resolver`): it does nothing for tarballs.
-6. Dependencies: tarballs don't resolve git dependencies, so for every `noname-oneup-*` (or other git) dependency in its `package.json`, bring that package in the same way and list it in the manifest too.
-7. Name in the step plan every package added or updated, with its old and new version, so the user approves it with the plan.
-8. If a release, `.tgz` or access is missing, stop and ask.
+4. Add the entry in `Packages/manifest.json`: `"<package id>": "file:../LocalPackages/<file>.tgz"`. Don't add a package that only helps installs from git URLs (such as `upm-git-dependency-resolver`): it does nothing for tarballs.
+5. Dependencies: tarballs don't resolve git dependencies, so for every `noname-oneup-*` (or other git) dependency in its `package.json`, bring that package in the same way and list it in the manifest too.
+6. If a release, `.tgz` or access is missing, stop and ask.
 
 
 ## 3. GDD
@@ -85,7 +83,7 @@ Repos: `https://github.com/sajadimn/noname-oneup-<name>`. Each has GitHub Releas
 
 ## 5. Development workflow (write into CLAUDE.md / AGENTS.md)
 1. **One step per session**, only the step the user names. Read `Docs/PROGRESS.md` first.
-2. **Plan first:** the feature doc, the tests (IDs and method names), the files, the packages added or updated, the docs to update, the assets needed, and every open question. Wait for the user's OK; after it, do the routine work (branch, tests, commits, push, PR) without asking again.
+2. **Plan first:** the feature doc, the tests (IDs and method names), the files, the packages added, the docs to update, the assets needed, and every open question. Wait for the user's OK; after it, do the routine work (branch, tests, commits, push, PR) without asking again.
 3. **TDD, in this order:**
    1. Doc: fill the feature doc's test plan (section 3) and design (section 4). Never remove a listed test without asking.
    2. Red: write the tests, confirm they fail (a compile failure counts), mark them 🔴, commit `Step NN: tests (red)`.
@@ -283,5 +281,5 @@ Tests (EditMode unless noted):
 ## 14. Android, builds and protected files
 - Release builds use R8: Minify Release on, Minify Debug off, a custom Proguard file with keep rules for Java classes called from C#, and `proguard-android-optimize.txt` in the launcher template. If R8 breaks an SDK, add a keep rule with a test; never turn optimization off.
 - Never edit third-party SDK folders.
-- Never open, print or change secrets: keystores, `google-services.json`, `GoogleService-Info.plist`, `EncryptedPlayerPrefsKeys.asset`. Ask before changing `Packages/manifest.json` (a step plan that names the package changes counts).
+- Never open, print or change secrets: keystores, `google-services.json`, `GoogleService-Info.plist`, `EncryptedPlayerPrefsKeys.asset`. Ask before changing `Packages/manifest.json`.
 - Save keys (`EncryptedPlayerPrefsKeys.asset`, made by the save package): commit it, never edit, print or regenerate it (players would lose their saves). A game already released gets it filled with its current keys instead.
