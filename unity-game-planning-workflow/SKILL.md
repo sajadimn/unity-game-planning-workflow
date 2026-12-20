@@ -42,9 +42,6 @@ Use this for any new Unity mobile game: writing the GDD, turning it into a roadm
   | Player data and configs | `UserManager` |
   | Runs the level in the Game scene: sets it up, follows play, decides win or lose, tells the HUD page to show the result | `GameManager` (never `GameController`) |
   | Level loading and progress | `LevelManager` |
-  | The HUD page of the Game scene | `GameUIController` |
-  | Win page | `ResultController` |
-  | Lose page | `LevelFailedController` |
 
   `…Manager` runs a system; `…Controller` is only for a page, popup or screen (a class that inherits `Page`). Don't put the game's name in a class name.
 - When the user sends a code snippet, use it as written (drop comments, camelCase parameters). Where they sent none, copy how the existing methods of that class build their data; don't swap in your own helper.
@@ -347,7 +344,7 @@ Tests (EditMode unless noted):
 ## 10. UI pages (page-manager)
 - Every page, popup and HUD screen is a `Page` subclass from the **page-manager** package: `SetPageEvents()` (button wiring, once), `SetPageProperty()` (references, once), `ShowPage(object data)`, `HidePage(object data)`. Content is the page object's first child.
 - Open and close through `PageManager.Instance`: `ShowPageByName("Result", data: isWinner)`, `ShowPageByName("Settings", saveLast: true)`, `BackToLastPage()`. Popup prefabs in `Prefabs/Resources/PopUps`, page prefabs in `Prefabs/Resources/Pages`.
-- Standard names: HUD `GameUIController`, win `ResultController`, lose `LevelFailedController`, level flow `LevelManager`, debug tools `DevelopMode`. A page built from another page's structure for a different job is named after its new job.
+- Debug tools live in `DevelopMode`. A page built from another page's structure for a different job is named after its new job.
 - Buttons are `UIButton` (utility package). Drop TBD parts (coins, ads, boosters, offers) unless the GDD designs them.
 - Visuals: the game's own art and dialog style; ask the user for missing art or a placeholder.
 
