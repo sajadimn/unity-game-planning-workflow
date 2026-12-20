@@ -15,7 +15,7 @@ Use this for any new Unity mobile game: writing the GDD, turning it into a roadm
 | `templates/FT_TEMPLATE.md`, `FEATURES_README.md` | `Docs/Features/_TEMPLATE.md`, `Docs/Features/README.md` |
 | `templates/pull_request_template.md` | project root |
 | `templates/EXPLORER_AGENT.md` | `.claude/agents/<game>-explorer.md` (read-only Sonnet explorer) |
-| `reference/package-setup.md` | package install order, SDK notes, harmless console notices, project settings |
+| `reference/package-setup.md` | package install order, the setting packages don't set, SDK notes, harmless console notices |
 | `reference/save-data-protection.md` | back up and restore the user's save data around play-mode runs |
 | `reference/unity-tools.md` | Unity MCP, Unity CLI, screenshots |
 | `scripts/unity_mcp.py`, `scripts/unity_run_tests.sh` | drive the Unity MCP server directly when its tools aren't connected |
@@ -23,27 +23,34 @@ Use this for any new Unity mobile game: writing the GDD, turning it into a roadm
 ## 0. Golden rules
 - **Never guess.** Anything unclear becomes a question to the user. Mark unconfirmed GDD points as [Seen] / [Inferred] / [Proposed]. Never build anything marked **TBD** or **OPEN**. Once the user has decided what they want, decide the technical details yourself and report them in the PR.
 - **Never create art, 3D models, animations, icons or sounds**, and never recreate them from reference footage. Ask the user to send theirs or approve a placeholder (`PH_<Asset>`, primitives, flat colors). Track placeholders in `Docs/PROGRESS.md` under "Placeholders to replace".
-- **Reuse noname-oneup packages first**, before writing new code or adding other packages. Never bring packages, package files or keys from another game, and never name another game in docs, code, commits or PRs.
+- **Reuse noname-oneup packages first**, before writing new code or adding other packages. Ask before changing package code. Never bring packages, package files or keys from another game, and never name another game in docs, code, commits or PRs.
 - **Every document stays up to date, unasked** (section 6).
-- **Never judge level difficulty**; the user supplies the levels. Report only winnable / not winnable.
-- **Chat holds results, decisions and questions only.** Don't list changed files, paths, diffs or code unless the user asks. When the user only asks a question, answer it and stop.
 
 ### Code style
 - **No comments in code**, ever. Explanations go in feature docs, commits and PRs; rule traceability lives in test tags.
 - **No namespace** in game scripts; assembly names keep the game prefix (`<Game>.Core`). Use `global::Type` when a member hides a type name.
 - One class per file, file name = class name, PascalCase, `[SerializeField] private` fields. Plain data classes of one feature share `<Feature>Models.cs`; a MonoBehaviour or ScriptableObject keeps its own file.
 - No magic numbers in gameplay code: tuning values live in one config.
-- Names: managers `…Manager`, pages `…Page` / `…Controller`, RTL text helpers `RTL…`. A class doing a standard job keeps the standard name (`GameManager`, `LoadingManager`, `UserManager`, `LevelManager`). Never invent names like `<Game>Controller` or `BootLoader`.
+- Names: managers `…Manager`, pages and popups `…Controller` (a `Page` subclass), RTL text helpers `RTL…`. A class doing a standard job always has the standard name, never a new one:
+
+  | Job | Name |
+  |---|---|
+  | Starts the game in the Loading scene (boot order, configs, saved data, first scene) | `LoadingManager` |
+  | Loading screen and scene loading | `LoadingController` |
+  | Player data and configs | `UserManager` |
+  | Runs the level in the Game scene: sets it up, follows play, decides win or lose, tells the HUD page to show the result | `GameManager` (never `GameController`) |
+  | Level loading and progress | `LevelManager` |
+
+  `…Manager` runs a system; `…Controller` is only for a page, popup or screen (a class that inherits `Page`). Don't put the game's name in a class name.
 - When the user sends a code snippet, use it as written (drop comments, camelCase parameters). Where they sent none, copy how the existing methods of that class build their data; don't swap in your own helper.
 - A file that is no longer needed is deleted (git keeps it) and the user is told; never move files to `_Legacy` or any set-aside folder. Move Unity assets with their `.meta` so GUIDs survive.
+- When the user asks to remove unused files, remove only what nothing references (GUIDs in scenes, prefabs, assets, Addressables; names used by code), and remove the folders (and their `.meta`) left empty. Files moved into a `…~` folder need `git add -f` (a global `*~` gitignore would turn the move into a delete).
 
 ## 1. Setup questions (ask first)
 1. Game name and project folder path.
 2. Reference material (footage, files, links).
 3. Unity version to create the project with, and platforms (default: mobile portrait, Android + iOS). The version is used only to create the project: every package works on any version.
 4. Anything not decided yet (e.g. backend) is marked **TBD** and planned so it can be added later.
-
-Stores are not asked: every game targets all stores supported by the marketplace package.
 
 ## 2. Packages (noname-oneup)
 Repos: `https://github.com/sajadimn/noname-oneup-<name>`. Each has GitHub Releases with a `.tgz` attached. New packages are added over time, so **never use a fixed list**: always fetch the current list from GitHub.
@@ -54,19 +61,14 @@ Repos: `https://github.com/sajadimn/noname-oneup-<name>`. Each has GitHub Releas
 3. Map features to packages from this list. A package that is new since the last plan is considered like any other.
 4. Package names in this skill (page-manager, localization, utility, save…) are examples of how a job was done when the skill was written, never a complete or fixed list. When a package on GitHub does a job better or covers a job this skill does by hand, use that package and follow its README, even if this skill never names it.
 
-**Bring a package in, at its latest version, whenever a step needs it** (Step 00 for the packages its plan names, any later step for a package it needs that the project doesn't have yet or has at an older version):
+**Bring a package in, at its latest version, only when the step being developed writes game code that needs it.** No step installs packages ahead of time, Step 00 included: the GDD's feature-to-package map says which package a feature will use, and the step that builds that feature brings it in. The step plan lists the packages it will add; adding them waits for the user's OK on that plan (section 14). Packages already in the project are not updated by this skill.
 1. Latest release: `gh release view -R sajadimn/<repo> --json tagName,assets -q '.tagName, (.assets[] | select(.name | endswith(".tgz")) | .name)'`.
 2. Download it: `gh release download <tag> -R sajadimn/<repo> -p '*.tgz' -D LocalPackages`.
 3. Read its package id, version and dependencies from the tarball: `tar -xzOf LocalPackages/<file>.tgz package/package.json`.
-4. One tarball per package: remove the older tarball of the same package from `LocalPackages/`.
-5. Add or update the entry in `Packages/manifest.json`: `"<package id>": "file:../LocalPackages/<file>.tgz"`.
-6. Dependencies: tarballs don't resolve git dependencies, so for every `noname-oneup-*` (or other git) dependency in its `package.json`, bring that package in the same way and list it in the manifest too.
-7. Name in the step plan every package added or updated, with its old and new version, so the user approves it with the plan.
-8. If a release, `.tgz` or access is missing, stop and ask.
+4. Add the entry in `Packages/manifest.json`: `"<package id>": "file:../LocalPackages/<file>.tgz"`. Don't add a package that only helps installs from git URLs (such as `upm-git-dependency-resolver`): it does nothing for tarballs.
+5. Dependencies: tarballs don't resolve git dependencies, so for every `noname-oneup-*` (or other git) dependency in its `package.json`, bring that package in the same way and list it in the manifest too.
+6. If a release, `.tgz` or access is missing, stop and ask.
 
-Packages come only from their GitHub releases: never copy tarballs, versions or manifest entries from another project, and never name another project as the source in the GDD, roadmap or docs. Only the current project moves to new versions; other games keep theirs until the user asks.
-
-Never copy keys or secrets between projects (EncryptedPlayerPrefsKeys asset, keystores, Firebase files). Each project gets its own. Ask before changing package code.
 
 ## 3. GDD
 - Markdown file `<Game>_GDD.md` from `templates/GDD.md`, built from the reference material. It is the only source of truth for gameplay: rules numbered R-xx, decisions in its decision log with the date.
@@ -77,12 +79,11 @@ Never copy keys or secrets between projects (EncryptedPlayerPrefsKeys asset, key
 ## 4. Roadmap (`ROADMAP.md`)
 - From `templates/ROADMAP.md`. Break the GDD into many small steps grouped in phases. No step should need one giant prompt.
 - Each step has: goal, branch name, feature doc, build list, tests (acceptance), done when, what the user checks by hand, related open questions, and a ready-to-paste prompt, e.g. `"<Game> Step NN — <title>. Follow CLAUDE.md and show me the plan first."`
-- Typical phases: foundation (setup, UserManager/LoadingManager, test infrastructure) → core rules in pure C# (EditMode TDD) → presentation and first playable → content and onboarding → boosters/features → meta → monetization and release.
-- **Step 00 — Project setup**: create the Unity project with the Unity version the user chose, move the GDD and roadmap into `Docs/`, fetch the package list from GitHub and download the latest release of the packages the GDD's feature-to-package map needs (plus their dependencies) into LocalPackages (section 2; packages later steps need are brought in by those steps), install graphify, add Sonnet read-only explorer subagents in `.claude/agents/`, create the docs from `templates/`, and check the packages compile (install order: `reference/package-setup.md`). Also create the three scenes (Loading at build index 0, Menu, Game), the Assets folder skeleton (section 8), and the aspect-ratio canvas setup (section 9).
+- **Step 00 — Project setup**: create the Unity project with the Unity version the user chose, move the GDD and roadmap into `Docs/`, bring in only the packages Step 00 itself uses (section 2; every other package comes with the step that first uses it), install graphify, add Sonnet read-only explorer subagents in `.claude/agents/`, create the docs from `templates/`, and check the project compiles (install order: `reference/package-setup.md`). Also create the three scenes (Loading at build index 0, Menu, Game), the Assets folder skeleton (section 8), and the aspect-ratio canvas setup (section 9).
 
 ## 5. Development workflow (write into CLAUDE.md / AGENTS.md)
 1. **One step per session**, only the step the user names. Read `Docs/PROGRESS.md` first.
-2. **Plan first:** the feature doc, the tests (IDs and method names), the files, the packages added or updated, the docs to update, the assets needed, and every open question. Wait for the user's OK; after it, do the routine work (branch, tests, commits, push, PR) without asking again.
+2. **Plan first:** the feature doc, the tests (IDs and method names), the files, the packages added, the docs to update, the assets needed, and every open question. Wait for the user's OK; after it, do the routine work (branch, tests, commits, push, PR) without asking again.
 3. **TDD, in this order:**
    1. Doc: fill the feature doc's test plan (section 3) and design (section 4). Never remove a listed test without asking.
    2. Red: write the tests, confirm they fail (a compile failure counts), mark them 🔴, commit `Step NN: tests (red)`.
@@ -107,7 +108,7 @@ Never copy keys or secrets between projects (EncryptedPlayerPrefsKeys asset, key
    - Never push to `main`, merge, approve, force-push, delete branches or change GitHub settings.
 7. **Pull requests:** body from `pull_request_template.md`, fully filled (test counts, red/green SHAs, rules, manual checklist, every doc updated, questions). No game or project names in PR titles, bodies or commit messages. End by giving the user the PR link, what to check in Unity, and the questions.
 8. **Review:** "Address the review on PR #N": read `gh pr view N --comments` and `gh api repos/{owner}/{repo}/pulls/N/comments`, fix with TDD, commit `Step NN: review fixes`, push, reply with a summary. Don't resolve the user's comments.
-9. **Exploring:** graphify (`graphify query "…" --budget 1500`) and the game's read-only Sonnet explorer (`templates/EXPLORER_AGENT.md`) find files; the main session plans and codes. Don't start an explorer for a file you already know; give it one narrow question. Building a graph is expensive: only when the user asks; after big changes offer `graphify update .` (code only) at most once per step.
+9. **Exploring:** find files with graphify and the game's read-only Sonnet explorer (`templates/EXPLORER_AGENT.md`); the main session plans and codes.
 
 ## 6. Docs layout
 ```
@@ -134,7 +135,7 @@ Record each decision with the user's name and date, e.g. "(<user>, 2026-12-19)".
 ## 7. UserManager and LoadingManager (core pattern)
 **UserManager** owns all player data and all config assets. **LoadingManager** is the boot sequence in the first scene. Gameplay code never calls `SaveManager` or `Resources.Load` for configs directly; it goes through `UserManager.Instance`. (Packages load their own config and save their own data.)
 
-Packages used: **singleton** (`Singleton<T>`, `MonoSingleton<T>`), **save** (`SaveManager.Save<T>/Load<T>/DeleteKey/DeleteAll`, XML in EncryptedPlayerPrefs with backup key; its editor script creates the per-project keys asset, never copy/regenerate/print it), **event-manager** (`RegisterGlobalEvent/RemoveGlobalEvent/SendGlobalEvent`, event names as `const string` on the sender; UserManager sends no events).
+Packages used: **singleton**, **save**, **event-manager** (see their READMEs). UserManager sends no events.
 
 ### Files
 ```
@@ -173,71 +174,6 @@ Assets/Scenes/Loading.unity          // build index 0, then Menu, Game
 6. Wait for localization, set language (saved, else default).
 7. Progress 1, pick first scene from user data, `LoadingController.ShowPage(new LoadData { fromScene = "Loading", toScene = ... })`.
 
-### Skeleton
-```csharp
-public class UserData { public PrivateData privateData = new(); public PreferredData preferredData = new(); }
-public class PrivateData { public int level; public string userId; }
-public class PreferredData { public string language; public bool music = true, sound = true, vibration = true; }
-
-[CreateAssetMenu(menuName = "<Game>/UserConfigs", fileName = "UserConfigs")]
-public class UserConfigs : ScriptableObject { public int starterCoin; }
-
-public partial class UserManager : Singleton<UserManager>
-{
-    private const string UserDataKey = "UserData";
-    private const string UserConfigsResource = "UserConfigs";
-    private UserConfigs userConfigs;
-    private UserData currentUserData;
-    private bool isUserDataUpdated = true;
-
-    public UserConfigs GetUserConfigs() => userConfigs ??= Resources.Load<UserConfigs>(UserConfigsResource);
-
-    public UserData GetUserData()
-    {
-        if (!isUserDataUpdated) return currentUserData;
-        isUserDataUpdated = false;
-        return currentUserData = SaveManager.Load<UserData>(UserDataKey);
-    }
-    public void SaveUserData(UserData data) { isUserDataUpdated = true; SaveManager.Save(UserDataKey, data); }
-    public void ReloadUserData() => isUserDataUpdated = true;
-
-    public void CreateUserData()
-    {
-        UserData d = GetUserData() ?? new UserData();
-        d.privateData = CreatePrivateData(d);
-        d.preferredData = CreatePreferredData(d);
-        SaveUserData(d);
-    }
-    private PrivateData CreatePrivateData(UserData d) => new PrivateData {
-        level = d.privateData?.level ?? 0,
-        userId = string.IsNullOrEmpty(d.privateData?.userId) ? System.Guid.NewGuid().ToString() : d.privateData.userId };
-    private PreferredData CreatePreferredData(UserData d) => new PreferredData {
-        language = d.preferredData?.language, music = d.preferredData?.music ?? true,
-        sound = d.preferredData?.sound ?? true, vibration = d.preferredData?.vibration ?? true };
-
-    public int? GetLevel() => GetUserData()?.privateData?.level;
-    public void SaveLevel(int level) { var d = GetUserData() ?? new UserData(); d.privateData ??= new PrivateData(); d.privateData.level = level; SaveUserData(d); }
-}
-
-public class LoadingManager : MonoBehaviour
-{
-    [SerializeField] private int targetFrameRate = 60;
-    private void Awake() { QualitySettings.vSyncCount = 0; Application.targetFrameRate = targetFrameRate; }
-    private IEnumerator Start()
-    {
-        LoadingController.Instance.ShowLoading();
-        LoadingController.Instance.SetBootProgress(0.5f);
-        UserManager.Instance.CreateUserData();
-        UserManager.Instance.GetUserConfigs();
-        ApplySavedPreferences();
-        LoadingController.Instance.SetBootProgress(1f);
-        LoadingController.Instance.ShowPage(new LoadData { fromScene = "Loading", toScene = "Game" });
-        yield break;
-    }
-    public static void ApplySavedPreferences() { }
-}
-```
-
 ## 8. Assets folder structure
 Subfolder names are always **plural** (Controllers, Managers, Models...).
 ```
@@ -269,7 +205,7 @@ Assets/
     Icon/                     app icon
     UI/<Feature>/             one sprite folder per feature
     UI/Assets/                shared UI art + atlas
-  Animations/UI/   Fonts/<Language>/   Localization/   Sound/   Shaders/
+  Fonts/<Language>/   Localization/
   Resources/                  only project-wide assets loaded by name
   Settings/<Package>/Resources/  each package's config asset
   Settings/Resources/         save keys asset (never copy, print or regenerate)
@@ -277,8 +213,6 @@ Assets/
   Tests/
     EditMode/                 <Game>.Tests.EditMode.asmdef; <Feature>Tests.cs
     PlayMode/                 <Game>.Tests.PlayMode.asmdef; <Feature>PlayModeTests.cs
-    Support/<Feature>/        hook interfaces and fakes
-    Adapters/<Feature>/       scene hook scripts
     Fixtures/<Kind>/          test-only data, never under Resources
     Packages/<Name>Package/   tests for local packages
 ```
@@ -289,8 +223,8 @@ Rules for a new feature:
 3. Scene wiring in `Controllers/`, `Managers/`, `Components/` (Assembly-CSharp, no asmref).
 4. Config type in `Models/`, asset in `<Feature>/<Feature>/Resources/`, read only through UserManager.
 5. Feature-only prefabs in `Scripts/<Feature>/Prefabs/`; page/popup prefabs in `Prefabs/Resources/Pages/` or `PopUps/`.
-6. Sprites in `Sprites/UI/<Feature>/`; animations in `Animations/UI/`.
-7. Tests in `Tests/EditMode/<Feature>Tests.cs`, `Tests/PlayMode/<Feature>PlayModeTests.cs`, hooks in `Tests/Support/<Feature>/` and `Tests/Adapters/<Feature>/`, data in `Tests/Fixtures/`.
+6. Sprites in `Sprites/UI/<Feature>/`.
+7. Tests in `Tests/EditMode/<Feature>Tests.cs`, `Tests/PlayMode/<Feature>PlayModeTests.cs`, data in `Tests/Fixtures/`.
 8. Package configs in `Settings/<Package>/Resources/`, package tests in `Tests/Packages/<Name>Package/`.
 9. Move files with their `.meta`. Game scripts use no namespace.
 
@@ -306,21 +240,8 @@ Where to put it (all 9:16, base 1, enabled, never on a stretched object):
 2. **Full-screen art: grow.** Backgrounds and full-screen art, centred at 1080x1920 or wider: RectTransform, isLower = false.
 3. **Fills behind map art / covering particles: grow full.** Transform, isLower = false.
 4. **HUD widgets and corner buttons: shrink.** Currency counters, profile and event buttons, reward grids, shop icons: RectTransform, isLower = true on the widget; its parent keeps the anchor.
-5. Change `baseSize` only when the user asks.
 
 Game camera: not scaled by the component. Set the orthographic size once at level start from the board size and the same 9:16 comparison. The top HUD bar moves down only by the notch height.
-
-Example:
-```
-PopUpCanvas (Screen Space - Camera; 1080x1920, Match 0.5)
-└─ Settings (stretch) > Settings (stretch)
-   ├─ background  stretch dim Image        (no scaler)
-   └─ Back        centre 1080x1920         RectTransform, 9:16, base 1, isLower ✔
-MenuCanvas
-├─ Backdrop      centre 1080x1920 Image   RectTransform, 9:16, base 1, isLower ✘
-├─ MapFill       centre 1080x1920 Image   Transform,     9:16, base 1, isLower ✘
-└─ TopLeft > Coin                         RectTransform, 9:16, base 1, isLower ✔
-```
 
 Tests (EditMode unless noted):
 - `TransformAspectScaler` comes from the utility package assembly, not a copy.
@@ -333,7 +254,7 @@ Tests (EditMode unless noted):
 ## 10. UI pages (page-manager)
 - Every page, popup and HUD screen is a `Page` subclass from the **page-manager** package: `SetPageEvents()` (button wiring, once), `SetPageProperty()` (references, once), `ShowPage(object data)`, `HidePage(object data)`. Content is the page object's first child.
 - Open and close through `PageManager.Instance`: `ShowPageByName("Result", data: isWinner)`, `ShowPageByName("Settings", saveLast: true)`, `BackToLastPage()`. Popup prefabs in `Prefabs/Resources/PopUps`, page prefabs in `Prefabs/Resources/Pages`.
-- Standard names: HUD `GameUIPage`, win `ResultPage`, lose `LevelFailedPage`, level flow `LevelManager`, debug tools `DevelopMode`. A page built from another page's structure for a different job is named after its new job.
+- Debug tools live in `DevelopMode`. A page built from another page's structure for a different job is named after its new job.
 - Buttons are `UIButton` (utility package). Drop TBD parts (coins, ads, boosters, offers) unless the GDD designs them.
 - Visuals: the game's own art and dialog style; ask the user for missing art or a placeholder.
 
@@ -345,13 +266,12 @@ Tests (EditMode unless noted):
   - **Ask the user to confirm every Persian translation** before using it.
   - In Persian text avoid brackets (not mirrored in mixed text) and check where ∞ and leading numbers land by screenshot.
 - Text fields are `RTLTextMeshPro`, never `TextMeshProUGUI` (setting text through a TMP reference skips Persian shaping).
-- Fonts: one font asset per language with a `Shadow` and a `NoShadow` material, from the `Fonts` table (`Fonts`, `MaterialShadow`, `MaterialNoShadow`), applied by `RTLFontChanger`. Never add per-screen font or material keys.
-- A label with its own outline/shadow color gets `RTLShadowColor`; every `RTLTextMeshPro` with Has Shadow has one.
-- Run `OneUp/Localization/Setup` once in a new project. Check new text in both languages by screenshot (size, vertical centering, sharpness).
+- Fonts and materials come from the localization package's `Fonts` table; never add per-screen font or material keys. A label with its own outline/shadow color sets it on its `RTLShadowColor`.
+- Check new text in both languages by screenshot (size, vertical centering, sharpness).
 
 ## 12. Sprites and app icon
-- UI images in `Sprites/UI/<Feature>/` (shared ones in `Sprites/UI/Assets/` with an atlas), exported at 2× design size. Import: Sprite (2D and UI), Single, mesh Tight, no mipmaps, Bilinear, Clamp, alpha is transparency, PPU 100; Android override ASTC 6×6, max 512. Atlases: no rotation, no tight packing. Sprite Packer Mode: Sprite Atlas V2 - Enabled.
-- App icon: the **game-icon** package (`OneUp → Game Icon`) from the user's square art, into `Sprites/Icon` (adaptive in `Sprites/Icon/Adaptive`). Always fill the Android adaptive icon, full-bleed and opaque; never cut the art to a shape. Run it after every icon change.
+- UI images in `Sprites/UI/<Feature>/` (shared ones in `Sprites/UI/Assets/` with an atlas). Import: Sprite (2D and UI), Single, mesh Tight, no mipmaps, Bilinear, Clamp, alpha is transparency, PPU 100; Android override ASTC 6×6, max 512. Atlases: no rotation, no tight packing. Sprite Packer Mode: Sprite Atlas V2 - Enabled.
+- App icon: the **game-icon** package (`OneUp → Game Icon`) from the user's square art, into `Sprites/Icon` (adaptive in `Sprites/Icon/Adaptive`). Run it after every icon change.
 
 ## 13. Unity tools and save data
 - Use the Unity MCP tools when connected (refresh, compile, console, scenes, tests). If the session's MCP failed but Unity is open, drive the server with `scripts/unity_mcp.py` / `scripts/unity_run_tests.sh`; otherwise the Unity CLI; otherwise tell the user exactly what to click and wait. Details: `reference/unity-tools.md`.
@@ -359,8 +279,7 @@ Tests (EditMode unless noted):
 - PlayMode runs may flip `ProjectSettings/EditorSettings.asset`: restore it, don't commit it.
 
 ## 14. Android, builds and protected files
-- Packages never edit a manifest in `Assets`; what they need goes in their own `.androidlib`, or into Unity's generated Gradle copy.
 - Release builds use R8: Minify Release on, Minify Debug off, a custom Proguard file with keep rules for Java classes called from C#, and `proguard-android-optimize.txt` in the launcher template. If R8 breaks an SDK, add a keep rule with a test; never turn optimization off.
-- Monetization, analytics and ads stay TBD until a step says otherwise.
-- Never edit SDK folders (Firebase, MaxSdk, GoogleMobileAds, Tapsell, GA-SDK, appmetrica, ExternalDependencyManager, Plugins/Sirenix, Plugins/Demigiant, TextMesh Pro).
-- Never open, print or change secrets: keystores, `google-services.json`, `GoogleService-Info.plist`, `EncryptedPlayerPrefsKeys.asset`. Ask before changing `Packages/manifest.json` (a step plan that names the package changes counts).
+- Never edit third-party SDK folders.
+- Never open, print or change secrets: keystores, `google-services.json`, `GoogleService-Info.plist`, `EncryptedPlayerPrefsKeys.asset`. Ask before changing `Packages/manifest.json`: a step adds packages to it only after the user approves the step plan that lists them ; any other manifest change is asked separately.
+- Save keys (`EncryptedPlayerPrefsKeys.asset`, made by the save package): commit it, never edit, print or regenerate it (players would lose their saves). A game already released gets it filled with its current keys instead.

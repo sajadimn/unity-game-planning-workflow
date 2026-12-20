@@ -38,7 +38,7 @@ Zip the `unity-game-planning-workflow` folder (the one containing `SKILL.md`) an
 ## What it does, from idea to game
 
 ### 1. Setup questions
-It asks for the game name and project folder, your references (videos, files, links), the Unity version to create the project with, and the platforms (default: portrait, Android and iOS). Anything you haven't decided is marked **TBD** and planned so it can be added later. Stores aren't asked: every game targets every store the marketplace package supports.
+It asks for the game name and project folder, your references (videos, files, links), the Unity version to create the project with, and the platforms (default: portrait, Android and iOS). Anything you haven't decided is marked **TBD** and planned so it can be added later.
 
 ### 2. Game design document
 - Written from your references into `Docs/<Game>_GDD.md`: overview, core loop, rules, levels, boosters/features, economy, screen flow, art and audio needs, tech, testing, open questions, roadmap summary.
@@ -54,22 +54,22 @@ It asks for the game name and project folder, your references (videos, files, li
 
 ### 4. Step 00 — project setup
 - Creates the Unity project with the Unity version you chose, with Git, a `.gitignore` and the PR template.
-- Downloads the **latest release** of every package the GDD needs, plus their package dependencies, into `LocalPackages/` and lists them in `Packages/manifest.json`.
+- Brings in only the packages Step 00 itself uses. Every other package comes later, with the step that first uses it.
 - Creates the Loading (build index 0), Menu and Game scenes, the Assets folder layout and the aspect-ratio canvas setup.
-- Sets portrait, Android and iOS player settings, Sprite Atlas V2 and the localization setup.
+- Sets portrait, Android and iOS player settings and Sprite Atlas V2.
 - Writes `CLAUDE.md` = `AGENTS.md`, the docs, graphify and a read-only Sonnet explorer subagent.
 - Checks everything compiles (install order, SDK notes and harmless console notices are in `reference/package-setup.md`).
 
 ### 5. Every later step
-1. **Plan:** the feature doc, tests, files, packages added or updated (old → new version), docs to update, assets needed and questions. It waits for your OK.
+1. **Plan:** the feature doc, tests, files, packages added, docs to update, assets needed and questions. It waits for your OK.
 2. **Tests first:** writes the tests, confirms they fail, commits `tests (red)`.
 3. **Code:** the simplest code that passes, commits `(green)`, then refactors.
 4. **Docs:** marks tests 🟢 and updates the feature doc, GDD, roadmap and `PROGRESS.md`.
 5. **Pull request** with a filled template and a manual checklist. You review and merge.
 6. **Review:** say "Address the review on PR #N" and it fixes your comments with tests and replies.
 
-### 6. Packages, any time
-Whenever a step needs a package the project doesn't have, or has at an older version, it downloads the latest release from GitHub, keeps one tarball per package, updates the manifest and brings in its dependencies. A package added to GitHub later is picked up automatically.
+### 6. Adding packages
+A package comes in only when the step you are developing writes game code that needs it (no packages ahead of time, Step 00 included): that step downloads the latest release from GitHub, adds it to the manifest and brings in its dependencies. Packages already in the project are not updated. A package added to GitHub later is picked up automatically.
 
 ### 7. Art and audio
 It never makes art or sound. When a step needs an asset it asks you to send it or approve a placeholder (`PH_<Asset>`), tracked under "Placeholders to replace" so none ships by mistake.
@@ -81,15 +81,14 @@ It never makes art or sound. When a step needs an asset it asks you to send it o
 - **Never creates art, models, animations, icons or sounds**, and never copies them from references.
 - **Packages first.** Never brings packages, package files or keys from another game, and never names another game in docs, code, commits or PRs.
 - **Docs always current**, without being asked.
-- **Never judges level difficulty**: you supply the levels; it reports only winnable or not.
-- **Short chat:** results, decisions and questions. No file lists or code unless you ask; a question gets an answer and nothing else.
 
 ### Code
 - No comments in code. No namespace in game scripts.
 - One class per file, `[SerializeField] private` fields, no magic numbers (tuning lives in configs).
-- Standard names: `…Manager`, `…Page`, `RTL…`, and `GameManager`, `LoadingManager`, `UserManager`, `LevelManager` for their usual jobs.
+- Standard names: `…Manager` for systems, `…Controller` for pages and popups (a `Page` subclass), `RTL…` for RTL text helpers. Standard jobs always use the same class: `LoadingManager` starts the game, `LoadingController` shows loading and loads scenes, `UserManager` holds player data and configs, `GameManager` runs the level (never `GameController`), `LevelManager` loads levels. `…Manager` runs a system; `…Controller` is only for a page, popup or screen. No game name in class names.
 - Code snippets you send are used as written.
 - Unneeded files are deleted (git keeps them) and you're told; no `_Legacy` folders. Assets move with their `.meta`.
+- "Remove unused files" removes only what nothing references, and the empty folders left behind.
 
 ### Architecture
 - **UserManager** owns all player data (one `UserData`, saved through the save package) and all configs (one ScriptableObject per feature, lazy getters). Pages and gameplay never touch saves or configs directly. Packages handle their own config, data and analytics.
@@ -121,14 +120,15 @@ It never makes art or sound. When a step needs an asset it asks you to send it o
 - New text is checked in both languages by screenshot.
 
 ### Sprites and icon
-- Fixed sprite import settings and atlases; Figma exports at 2×.
-- App icon from your art with the game-icon package; the Android adaptive icon is always filled.
+- Fixed sprite import settings and atlases.
+- App icon from your art with the game-icon package.
 
 ### Unity, saves and builds
 - Uses Unity MCP, then the Unity CLI, then tells you what to click.
 - **Never changes your save data:** backs it up before play-mode runs and restores it after.
-- Packages never edit project manifests; release builds use R8 with optimization.
+- Release builds use R8 with optimization.
 - Never opens or prints secrets (keystores, Firebase files, save keys) and never edits SDK folders.
+- Save keys are created once per project and never edited, printed or regenerated; a released game keeps its current keys.
 
 ## Files it creates
 
