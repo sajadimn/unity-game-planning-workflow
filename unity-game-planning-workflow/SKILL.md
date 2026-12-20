@@ -43,11 +43,13 @@ Never copy keys or secrets between projects (EncryptedPlayerPrefsKeys asset, key
 ## 4. Roadmap (`ROADMAP.md`)
 - Break the GDD into many small steps grouped in phases. No step should need one giant prompt.
 - Each step has: goal, branch name, tests (acceptance), related open questions, and a ready-to-paste prompt, e.g. `"<Game> Step NN — <title>. Follow CLAUDE.md and show me the plan first."`
-- **Step 00 — Project setup**: create the Unity project, move the GDD and roadmap into `Docs/`, download the packages into LocalPackages, install graphify, add Sonnet read-only explorer subagents in `.claude/agents/`, create docs skeleton, and check the packages compile on the chosen Unity version.
+- **Step 00 — Project setup**: create the Unity project, move the GDD and roadmap into `Docs/`, download the packages into LocalPackages, install graphify, add Sonnet read-only explorer subagents in `.claude/agents/`, create docs skeleton, and check the packages compile on the chosen Unity version. Also create the three scenes (Loading at build index 0, Menu, Game), the Assets folder skeleton (section 8), and the aspect-ratio canvas setup (section 9).
 
 ## 5. Development workflow (write into CLAUDE.md / AGENTS.md)
 1. When a step prompt arrives, write a plan for that step and get the user's approval before coding.
 2. Write automated tests (EditMode/PlayMode) for every step and feature. Prefer TDD.
+   - **Win/Loss tests are required**: one test for every win condition and every lose condition, checking they trigger correctly and consistently (never both, never twice).
+   - **Aspect-ratio tests are required** for 9:16, 9:19.5, 9:21 and 3:4 (see section 9).
 3. One branch per step (`step/NN-<slug>`). When done, open a PR to `main`. The user merges by hand.
 4. Every feature gets its own doc in `Docs/Features/<Feature>.md` from `_TEMPLATE.md`.
 5. Update GDD, roadmap, `Docs/PROGRESS.md` when the work changes them.
@@ -77,8 +79,8 @@ Assets/Scripts/User/
   Models/UserConfigs.cs              // main ScriptableObject config
   Resources/<Name>.asset             // config assets, loaded by name
 Assets/Scripts/UI/Loading/
-  Manager/LoadingManager.cs          // MonoBehaviour, boot sequence
-  Controller/LoadingController.cs    // MonoSingleton: loading screen, progress, async scene load
+  Managers/LoadingManager.cs         // MonoBehaviour, boot sequence
+  Controllers/LoadingController.cs    // MonoSingleton: loading screen, progress, async scene load
 Assets/Scenes/Loading.unity          // build index 0, then Menu, Game
 ```
 
@@ -93,7 +95,7 @@ Assets/Scenes/Loading.unity          // build index 0, then Menu, Game
 - `#if UNITY_EDITOR` `UseIsolatedUserData(bool)` keeps Play Mode tests off the real save.
 
 ### Adding a feature
-- **Config**: ScriptableObject with `[CreateAssetMenu]`, asset in `User/Resources/`, `const` name + cached field + `GetXxxConfigs()` in UserManager (or its feature partial), and one warm-up line in LoadingManager.
+- **Config**: ScriptableObject type in `Scripts/<Feature>/Models/` with `[CreateAssetMenu]`, asset in `Scripts/<Feature>/<Feature>/Resources/<Feature>Configs.asset` (main game config stays in `User/Resources/`), `const` name + cached field + `GetXxxConfigs()` in UserManager (or its feature partial), and one warm-up line in LoadingManager.
 - **User data**: plain XML-friendly class + field on `UserData`, `CreateXxxData(d)` called in `CreateUserData()`, Get/Save methods, and EditMode tests for defaults, migration from an old save, and save/load round trip.
 
 ### LoadingManager boot order
@@ -170,3 +172,95 @@ public class LoadingManager : MonoBehaviour
     public static void ApplySavedPreferences() { /* audio, vibration from UserManager getters */ }
 }
 ```
+
+## 8. Assets folder structure
+Subfolder names are always **plural** (Controllers, Managers, Models...).
+```
+Assets/
+  Scenes/                     Loading.unity (build index 0), Menu.unity, Game.unity
+  Scripts/
+    Core/                     <Game>.Core.asmdef only, no scripts
+    <Feature>/                one folder per feature
+      Logic/                  pure rules, testable; holds <Game>.Core.asmref
+        Models/               data classes used by Logic
+      Presentations/          view scripts; holds <Game>.Core.asmref
+      Controllers/            MonoBehaviours wiring a page/popup/object
+      Managers/               feature managers
+      Components/             small reusable MonoBehaviours
+      Models/                 config ScriptableObject types, UI models
+      Editor/                 editor-only scripts
+      Prefabs/                prefabs/materials only this feature uses
+      <Feature>/Resources/    <Feature>Configs.asset (read through UserManager)
+    User/                     Managers/UserManager*.cs, Models/, Resources/UserConfigs.asset
+    UI/
+      Loading/ Menu/ Game/    one folder per scene: Controllers/, Managers/, Presentations/...
+      Settings/ Components/ Presentations/ Models/ Prefabs/   shared UI
+    DevelopMode/              debug/cheat tools
+    Editor/                   project-wide editor scripts
+  Prefabs/
+    Resources/Pages/          full-screen pages, loaded by name by page-manager
+    Resources/PopUps/         popups, loaded by name by page-manager
+  Sprites/
+    Icon/                     app icon
+    UI/<Feature>/             one sprite folder per feature
+    UI/Assets/                shared UI art + atlas
+  Animations/UI/   Fonts/<Language>/   Localization/   Sound/   Shaders/
+  Resources/                  only project-wide assets loaded by name
+  Settings/<Package>/Resources/  each package's config asset
+  Settings/Resources/         save keys asset (never copy, print or regenerate)
+  Settings/BuildPipeline/     build configs
+  Tests/
+    EditMode/                 <Game>.Tests.EditMode.asmdef; <Feature>Tests.cs
+    PlayMode/                 <Game>.Tests.PlayMode.asmdef; <Feature>PlayModeTests.cs
+    Support/<Feature>/        hook interfaces and fakes
+    Adapters/<Feature>/       scene hook scripts
+    Fixtures/<Kind>/          test-only data, never under Resources
+    Packages/<Name>Package/   tests for local packages
+```
+
+Rules for a new feature:
+1. Create `Scripts/<Feature>/` with only the subfolders it needs; no scripts in `Core/`.
+2. Pure rules in `Logic/` (+ `Logic/Models/`), views in `Presentations/`, each with a `<Game>.Core.asmref` so EditMode tests reach them.
+3. Scene wiring in `Controllers/`, `Managers/`, `Components/` (Assembly-CSharp, no asmref).
+4. Config type in `Models/`, asset in `<Feature>/<Feature>/Resources/`, read only through UserManager.
+5. Feature-only prefabs in `Scripts/<Feature>/Prefabs/`; page/popup prefabs in `Prefabs/Resources/Pages/` or `PopUps/`.
+6. Sprites in `Sprites/UI/<Feature>/`; animations in `Animations/UI/`.
+7. Tests in `Tests/EditMode/<Feature>Tests.cs`, `Tests/PlayMode/<Feature>PlayModeTests.cs`, hooks in `Tests/Support/<Feature>/` and `Tests/Adapters/<Feature>/`, data in `Tests/Fixtures/`.
+8. Package configs in `Settings/<Package>/Resources/`, package tests in `Tests/Packages/<Name>Package/`.
+9. Move files with their `.meta`. Game scripts use no namespace.
+
+## 9. Aspect ratios (TransformAspectScaler)
+Support every screen shape with `TransformAspectScaler` from the **utility** package. Never write a new scaler, never add safe-area or adaptive-scale components, never switch canvases to Expand.
+
+Component: `transformType` (Transform / RectTransform), `defaultAspect` (9:16), `baseSize` (1), `isLower` (true = shrink to fit, false = grow to cover). Runs once in `OnEnable`. RectTransform mode applies half the correction (for UI), Transform mode the full correction.
+
+Canvas setup (every UI canvas): Screen Space - Camera; CanvasScaler Scale With Screen Size, 1080x1920, Match Width Or Height, **Match 0.5**. The 0.5 match and the RectTransform half-correction work together; never change one without the other. Overlay canvases for tutorials/effects have no scaler.
+
+Where to put it (all 9:16, base 1, enabled, never on a stretched object):
+1. **Popup content: shrink.** Popup = root (stretch) > inner (stretch) > `background` (stretch dim, no scaler) + `Back` (centre, 1080x1920, all content) with RectTransform, isLower = true.
+2. **Full-screen art: grow.** Backgrounds and full-screen art, centred at 1080x1920 or wider: RectTransform, isLower = false.
+3. **Fills behind map art / covering particles: grow full.** Transform, isLower = false.
+4. **HUD widgets and corner buttons: shrink.** Currency counters, profile and event buttons, reward grids, shop icons: RectTransform, isLower = true on the widget; its parent keeps the anchor.
+5. Change `baseSize` only when the designer asks.
+
+Game camera: not scaled by the component. Set the orthographic size once at level start from the board size and the same 9:16 comparison. The top HUD bar moves down only by the notch height.
+
+Example:
+```
+PopUpCanvas (Screen Space - Camera; 1080x1920, Match 0.5)
+└─ Settings (stretch) > Settings (stretch)
+   ├─ background  stretch dim Image        (no scaler)
+   └─ Back        centre 1080x1920         RectTransform, 9:16, base 1, isLower ✔
+MenuCanvas
+├─ Backdrop      centre 1080x1920 Image   RectTransform, 9:16, base 1, isLower ✘
+├─ MapFill       centre 1080x1920 Image   Transform,     9:16, base 1, isLower ✘
+└─ TopLeft > Coin                         RectTransform, 9:16, base 1, isLower ✔
+```
+
+Tests (EditMode unless noted):
+- `TransformAspectScaler` comes from the utility package assembly, not a copy.
+- Every scaler in prefabs and scenes is enabled and uses 9:16.
+- Every UI canvas uses Scale With Screen Size, 1080x1920, Match Width Or Height, 0.5.
+- Each popup's `Back` shrinks; each full-screen background grows.
+- No safe-area or adaptive-scale component anywhere.
+- PlayMode: layouts fit at 9:16, 9:19.5, 9:21 and 3:4 (scale math, nothing off-screen).

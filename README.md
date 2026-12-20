@@ -9,8 +9,10 @@ The skill itself is [`unity-game-planning-workflow/SKILL.md`](unity-game-plannin
 - **Golden rules:** never guess (unclear points become questions), never create art or sounds (you send yours or approve a placeholder), reuse the packages first, keep the docs current.
 - **GDD:** built from your references, every feature mapped to a package, open questions numbered Q-01, Q-02…
 - **Roadmap:** many small steps in phases, each with a goal, branch, tests and a ready-to-paste prompt. Step 00 is project setup.
-- **Development workflow:** plan first, automated tests, one branch per step, a PR you merge yourself, one doc per feature.
+- **Development workflow:** plan first, automated tests (including required win/loss and aspect-ratio tests), one branch per step, a PR you merge yourself, one doc per feature.
 - **Core code pattern:** `UserManager` for all player data and configs, `LoadingManager` for the boot sequence, with a code skeleton.
+- **Assets folder structure:** where scenes, feature scripts, configs, prefabs, sprites and tests go, and the rules for adding a new feature.
+- **Aspect ratios:** supporting every screen shape with `TransformAspectScaler` from the utility package, the canvas setup, and where to put the scaler.
 
 ## Install
 
@@ -45,7 +47,7 @@ Zip the `unity-game-planning-workflow` folder (the one containing `SKILL.md`) an
 
 4. **Review the roadmap.** Claude writes `ROADMAP.md`: the game split into small steps grouped in phases. Each step has a goal, a branch name, its tests, related open questions and a prompt you can paste.
 
-5. **Run Step 00 (project setup).** Paste its prompt. Claude creates the Unity project, moves the GDD and roadmap into `Docs/`, downloads the needed `noname-oneup` packages into `LocalPackages/`, sets up the docs, `CLAUDE.md` / `AGENTS.md` and explorer subagents, and checks everything compiles.
+5. **Run Step 00 (project setup).** Paste its prompt. Claude creates the Unity project, moves the GDD and roadmap into `Docs/`, downloads the needed `noname-oneup` packages into `LocalPackages/`, creates the Loading, Menu and Game scenes, the Assets folder skeleton and the aspect-ratio canvas setup, sets up the docs, `CLAUDE.md` / `AGENTS.md` and explorer subagents, and checks everything compiles.
 
 6. **Build the game one step at a time.** For each step, paste its prompt, for example:
    > MyGame Step 05 — Booster bar. Follow CLAUDE.md and show me the plan first.
