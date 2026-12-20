@@ -47,7 +47,7 @@ Zip the `unity-game-planning-workflow` folder (the one containing `SKILL.md`) an
 
 4. **Review the roadmap.** Claude writes `ROADMAP.md`: the game split into small steps grouped in phases. Each step has a goal, a branch name, its tests, related open questions and a prompt you can paste.
 
-5. **Run Step 00 (project setup).** Paste its prompt. Claude creates the Unity project, moves the GDD and roadmap into `Docs/`, downloads the needed `noname-oneup` packages into `LocalPackages/`, creates the Loading, Menu and Game scenes, the Assets folder skeleton and the aspect-ratio canvas setup, sets up the docs, `CLAUDE.md` / `AGENTS.md` and explorer subagents, and checks everything compiles.
+5. **Run Step 00 (project setup).** Paste its prompt. Claude creates the Unity project, moves the GDD and roadmap into `Docs/`, looks up every `noname-oneup` package on GitHub and downloads the latest release of the ones the game needs into `LocalPackages/`, creates the Loading, Menu and Game scenes, the Assets folder skeleton and the aspect-ratio canvas setup, sets up the docs, `CLAUDE.md` / `AGENTS.md` and explorer subagents, and checks everything compiles.
 
 6. **Build the game one step at a time.** For each step, paste its prompt, for example:
    > MyGame Step 05 — Booster bar. Follow CLAUDE.md and show me the plan first.
@@ -64,4 +64,4 @@ Zip the `unity-game-planning-workflow` folder (the one containing `SKILL.md`) an
 
 ## Packages
 
-The skill uses the public `noname-oneup-*` Unity packages (`https://github.com/sajadimn/noname-oneup-<name>`), each installed from the `.tgz` attached to its GitHub release. See section 2 of the skill for the list and install steps.
+The skill uses the public `noname-oneup-*` Unity packages (`https://github.com/sajadimn/noname-oneup-<name>`), each installed from the `.tgz` attached to its GitHub release. The skill fetches the current list from GitHub each time (new packages included) and brings in the latest release of a package whenever a step needs it; see section 2 of the skill.
