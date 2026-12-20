@@ -16,7 +16,16 @@ The skill itself is [`unity-game-planning-workflow/SKILL.md`](unity-game-plannin
 
 ## Install
 
-### Claude Code
+### Claude Code (from GitHub, stays up to date)
+
+```
+/plugin marketplace add sajadimn/unity-game-planning-workflow
+/plugin install unity-game-planning-workflow@sajadimn
+```
+
+Run `/plugin marketplace update sajadimn` (or turn on auto-update for the marketplace in `/plugin`) to get new versions after a change is merged.
+
+### Claude Code (manual copy)
 
 Copy the skill folder into your personal skills folder (available in every project):
 
