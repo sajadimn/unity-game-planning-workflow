@@ -14,11 +14,6 @@ Every `noname-oneup` package works on any Unity version and sets itself up on im
 
 - **Sprite Packer Mode: Sprite Atlas V2 - Enabled** (Project Settings > Editor). Off by default, so popup and UI atlases aren't packed and `SpriteAtlas.GetSprite` returns null.
 
-## SDK versions
-
-- Projects with their own `Assets/Settings/Analytics/AnalyticsSdkVersionsConfig.asset` or `Assets/Settings/FirebaseNotification/FirebaseNotificationSdkVersionsConfig.asset` must list the same SDK versions as the package, or the `Update SDKs` menus put old versions back.
-- Firebase stays on 13.x: Firebase 14 needs Swift Packages instead of CocoaPods for iOS, which the iOS build setup doesn't support, and Android minSdk 24.
-
 ## Project tests (Step 00)
 
 - Package tests in `Assets/Tests/Packages/<Name>Package`.

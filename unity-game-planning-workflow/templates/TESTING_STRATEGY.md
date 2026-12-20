@@ -26,33 +26,18 @@ Target mix: ~70 % unit, ~20 % simulation/property/content, ~10 % PlayMode.
 ### 3.1 Assemblies
 Core (no refs) · EditMode tests (Core, NUnit, Newtonsoft) · PlayMode tests (Core, NUnit, TestRunner). PlayMode reaches the Game layer only through `I<Game>TestHooks` (defined in Core, implemented by the game controller), found with `FindObjectsByType<MonoBehaviour>` + `is I<Game>TestHooks`.
 
-### 3.2 Helpers (`Tests/EditMode/Support/`)
-| Helper | Purpose |
-|---|---|
-| `LevelBuilder` | build levels in code with a compact text notation |
-| `BoardNotation` | print/parse board state as text for readable asserts |
-| `EventRecorder` | record model events in order as strings |
-| `SimDriver` | run the simulator with fixed dt until idle / condition / cap |
-| `InvariantChecker` | assert all invariants, hooked to `EventRecorder` |
-| `FixtureLevels` | load fixtures from `Assets/Tests/Fixtures/Levels` and shipped levels |
-| `FakeSaveStore` | in-memory save store |
-| `SeededRandom` | `System.Random(seed)`; failures print the seed |
-
-### 3.3 Conventions
-One test class per feature · method name starts with the test ID · `[Property("Rule", …)]` tags · arrange with builders, assert with notation/recorder · one behavior per test · `[Category("Slow")]` for property and content tests; full suite before every green commit.
+### 3.2 Conventions
+One test class per feature · method name starts with the test ID · `[Property("Rule", …)]` tags · one behavior per test · `[Category("Slow")]` for property and content tests; full suite before every green commit.
 
 ## 4. What to test, by area
 ### 4.1 Unit tests — table: area, rules, must-include edge cases
-### 4.2 Simulation, invariants (I1…), property tests, determinism, frame-rate independence (`Step(0.5)` == 30 × `Step(1/60)`), event order, zero GC allocation in steady state
-### 4.3 Content tests — every level: loads, validates, winnable; stats reported only (never used to judge difficulty)
+### 4.2 Simulation, invariants (I1…), property tests, determinism, event order
+### 4.3 Content tests — every level: loads, validates, winnable
 ### 4.4 PlayMode smoke tests — boot like the game (Loading → Menu → Game), never write the real save
 ### 4.5 Manual and device checks — in each FT doc section 6; 60 fps on a low-end Android, safe area, RTL text
 
-## 5. Coverage targets
-Rules 100 % tagged · GDD tests 100 % 🟢 · Core lines ≥ 90 % · Core/Presentation ≥ 80 % · Game layer not measured · levels 100 % valid and winnable.
-
-## 6. Rule traceability
+## 5. Rule traceability
 An EditMode test reads the GDD, collects every `R-\d+[a-z]?`, collects all `[Property("Rule", …)]` values by reflection from the test assemblies, and fails listing uncovered rules.
 
-## 7. When tests run
+## 6. When tests run
 During a step: feature tests · before every green commit: full EditMode incl. Slow · end of Game-layer steps and before builds: EditMode + PlayMode · before release: everything + device checklist.

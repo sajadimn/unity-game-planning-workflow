@@ -81,8 +81,6 @@ It never makes art or sound. When a step needs an asset it asks you to send it o
 - **Never creates art, models, animations, icons or sounds**, and never copies them from references.
 - **Packages first.** Never brings packages, package files or keys from another game, and never names another game in docs, code, commits or PRs.
 - **Docs always current**, without being asked.
-- **Never judges level difficulty**: you supply the levels; it reports only winnable or not.
-- **Short chat:** results, decisions and questions. No file lists or code unless you ask; a question gets an answer and nothing else.
 
 ### Code
 - No comments in code. No namespace in game scripts.
