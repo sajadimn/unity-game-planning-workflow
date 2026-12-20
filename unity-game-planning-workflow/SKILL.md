@@ -40,10 +40,11 @@ Use this for any new Unity mobile game: writing the GDD, turning it into a roadm
   | Starts the game in the Loading scene (boot order, configs, saved data, first scene) | `LoadingManager` |
   | Loading screen and scene loading | `LoadingController` |
   | Player data and configs | `UserManager` |
-  | Runs the level in the Game scene | `GameManager` |
+  | Runs the level in the Game scene: sets it up, follows play, decides win or lose, tells the HUD page to show the result | `GameManager` (never `GameController`) |
   | Level loading and progress | `LevelManager` |
+  | The HUD page of the Game scene | `GameUIController` / `GameUIPage` |
 
-  Don't put the game's name in a class name.
+  `…Manager` runs a system; `…Controller` is only for a page, popup or screen (with its `…Page`). Don't put the game's name in a class name.
 - When the user sends a code snippet, use it as written (drop comments, camelCase parameters). Where they sent none, copy how the existing methods of that class build their data; don't swap in your own helper.
 - A file that is no longer needed is deleted (git keeps it) and the user is told; never move files to `_Legacy` or any set-aside folder. Move Unity assets with their `.meta` so GUIDs survive.
 - When the user asks to remove unused files, remove only what nothing references (GUIDs in scenes, prefabs, assets, Addressables; names used by code), and remove the folders (and their `.meta`) left empty. Files moved into a `…~` folder need `git add -f` (a global `*~` gitignore would turn the move into a delete).
