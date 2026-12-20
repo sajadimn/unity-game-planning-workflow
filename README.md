@@ -68,7 +68,7 @@ It asks for the game name and project folder, your references (videos, files, li
 5. **Pull request** with a filled template and a manual checklist. You review and merge.
 6. **Review:** say "Address the review on PR #N" and it fixes your comments with tests and replies.
 
-### 6. Packages, any time
+### 6. Adding packages
 Whenever a step needs a package the project doesn't have, it downloads the latest release from GitHub, adds it to the manifest and brings in its dependencies. Packages already in the project are not updated. A package added to GitHub later is picked up automatically.
 
 ### 7. Art and audio
