@@ -22,28 +22,37 @@ Use this for any new Unity mobile game: writing the GDD, turning it into a roadm
 Stores are not asked: every game targets all stores supported by the marketplace package.
 
 ## 2. Packages (noname-oneup)
-Public repos: `https://github.com/sajadimn/noname-oneup-<name>`. Each has GitHub Releases with a `.tgz` attached.
+Repos: `https://github.com/sajadimn/noname-oneup-<name>`. Each has GitHub Releases with a `.tgz` attached. New packages are added over time, so **never use a fixed list**: always fetch the current list from GitHub.
 
-Packages: ads, age-signals, analytics, audio, build-pipeline, dotween, event-manager, firebase-notification, game-icon, game-update, google-consent, localization, marketplace, mobile-notification, odin, page-manager, rate-us, region, save, singleton, upm-git-dependency-resolver, utility, vibration.
+**Find every package** (when writing the GDD's feature-to-package map, planning a step, or whenever a feature might fit a package):
+1. List the repos (signed in with `gh`, so private repos such as odin are included): `gh repo list sajadimn --limit 500 --json name,description,isArchived -q '.[] | select(.name | startswith("noname-oneup-")) | select(.isArchived | not) | "\(.name)\t\(.description)"'`.
+2. For a package whose description doesn't say enough, read its README: `gh api repos/sajadimn/<repo>/readme -q .content | base64 -d`.
+3. Map features to packages from this list. A package that is new since the last plan is considered like any other.
 
-Install each needed package:
-1. Get the latest release (or a pinned version): `GET https://api.github.com/repos/sajadimn/noname-oneup-<name>/releases/latest` (no sign-in needed), or `gh release download -R sajadimn/noname-oneup-<name> -p '*.tgz' -D LocalPackages`.
-2. Save the `.tgz` into `<project>/LocalPackages/`.
-3. Add to `Packages/manifest.json`: `"<package id>": "file:../LocalPackages/<file>.tgz"`.
-4. If a release, file or access is missing, stop and ask.
+**Bring a package in, at its latest version, whenever a step needs it** (Step 00 for the packages its plan names, any later step for a package it needs that the project doesn't have yet or has at an older version):
+1. Latest release: `gh release view -R sajadimn/<repo> --json tagName,assets -q '.tagName, (.assets[] | select(.name | endswith(".tgz")) | .name)'`.
+2. Download it: `gh release download <tag> -R sajadimn/<repo> -p '*.tgz' -D LocalPackages`.
+3. Read its package id, version and dependencies from the tarball: `tar -xzOf LocalPackages/<file>.tgz package/package.json`.
+4. One tarball per package: remove the older tarball of the same package from `LocalPackages/`.
+5. Add or update the entry in `Packages/manifest.json`: `"<package id>": "file:../LocalPackages/<file>.tgz"`.
+6. Dependencies: tarballs don't resolve git dependencies, so for every `noname-oneup-*` (or other git) dependency in its `package.json`, bring that package in the same way and list it in the manifest too.
+7. Name in the step plan every package added or updated, with its old and new version, so the user approves it with the plan.
+8. If a release, `.tgz` or access is missing, stop and ask.
+
+Packages come only from their GitHub releases: never copy tarballs, versions or manifest entries from another project, and never name another project as the source in the GDD, roadmap or docs. Only the current project moves to new versions; other games keep theirs until the user asks.
 
 Never copy keys or secrets between projects (EncryptedPlayerPrefsKeys asset, keystores, Firebase files). Each project gets its own. Ask before changing package code.
 
 ## 3. GDD
 - Markdown file `<Game>_GDD.md`, built from the reference material.
 - Sections: overview, core loop, rules, boosters/features, economy, screen flow, art and audio direction (placeholders), tech (feature-to-package map), open questions, roadmap summary.
-- Map every feature to a package. New code only where no package fits.
+- Map every feature to a package from the list fetched from GitHub (section 2). New code only where no package fits.
 - Turn every unclear point into a numbered question (Q-01...). Ask the core-rule questions first, write answers back right away as numbered rules.
 
 ## 4. Roadmap (`ROADMAP.md`)
 - Break the GDD into many small steps grouped in phases. No step should need one giant prompt.
 - Each step has: goal, branch name, tests (acceptance), related open questions, and a ready-to-paste prompt, e.g. `"<Game> Step NN — <title>. Follow CLAUDE.md and show me the plan first."`
-- **Step 00 — Project setup**: create the Unity project, move the GDD and roadmap into `Docs/`, download the packages into LocalPackages, install graphify, add Sonnet read-only explorer subagents in `.claude/agents/`, create docs skeleton, and check the packages compile on the chosen Unity version. Also create the three scenes (Loading at build index 0, Menu, Game), the Assets folder skeleton (section 8), and the aspect-ratio canvas setup (section 9).
+- **Step 00 — Project setup**: create the Unity project, move the GDD and roadmap into `Docs/`, fetch the package list from GitHub and download the latest release of the packages the GDD's feature-to-package map needs (plus their dependencies) into LocalPackages (section 2; packages later steps need are brought in by those steps), install graphify, add Sonnet read-only explorer subagents in `.claude/agents/`, create docs skeleton, and check the packages compile on the chosen Unity version. Also create the three scenes (Loading at build index 0, Menu, Game), the Assets folder skeleton (section 8), and the aspect-ratio canvas setup (section 9).
 
 ## 5. Development workflow (write into CLAUDE.md / AGENTS.md)
 1. When a step prompt arrives, write a plan for that step and get the user's approval before coding.
