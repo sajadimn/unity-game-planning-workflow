@@ -87,7 +87,7 @@ It never makes art or sound. When a step needs an asset it asks you to send it o
 ### Code
 - No comments in code. No namespace in game scripts.
 - One class per file, `[SerializeField] private` fields, no magic numbers (tuning lives in configs).
-- Standard names: `…Manager`, `…Page`, `RTL…`, and `GameManager`, `LoadingManager`, `UserManager`, `LevelManager` for their usual jobs.
+- Standard names: `…Manager`, `…Page`, `RTL…`. Standard jobs always use the same class: `LoadingManager` starts the game, `LoadingController` shows loading and loads scenes, `UserManager` holds player data and configs, `GameManager` runs the level, `LevelManager` loads levels. No game name in class names.
 - Code snippets you send are used as written.
 - Unneeded files are deleted (git keeps them) and you're told; no `_Legacy` folders. Assets move with their `.meta`.
 - "Remove unused files" removes only what nothing references, and the empty folders left behind.
