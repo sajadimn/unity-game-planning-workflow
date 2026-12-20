@@ -353,7 +353,7 @@ Tests (EditMode unless noted):
 - A game with its own font keeps `Fonts/English` and `Fonts/Persian`, each with the font, its font asset, `Shadow.mat` and `NoShadow.mat` (also their Addressables addresses); the Persian font asset is labeled `Preload`. Only `_MainTex` / `_GradientScale` follow the game's atlas (`_GradientScale` = atlas padding + 1).
 
 ## 12. Sprites and app icon
-- UI images in `Sprites/UI/<Feature>/` (shared ones in `Sprites/UI/Assets/` with an atlas), exported at 2× design size. Import: Sprite (2D and UI), Single, mesh Tight, no mipmaps, Bilinear, Clamp, alpha is transparency, PPU 100; Android override ASTC 6×6, max 512. Atlases: no rotation, no tight packing. Sprite Packer Mode: Sprite Atlas V2 - Enabled.
+- UI images in `Sprites/UI/<Feature>/` (shared ones in `Sprites/UI/Assets/` with an atlas). Import: Sprite (2D and UI), Single, mesh Tight, no mipmaps, Bilinear, Clamp, alpha is transparency, PPU 100; Android override ASTC 6×6, max 512. Atlases: no rotation, no tight packing. Sprite Packer Mode: Sprite Atlas V2 - Enabled.
 - App icon: the **game-icon** package (`OneUp → Game Icon`) from the user's square art, into `Sprites/Icon` (adaptive in `Sprites/Icon/Adaptive`). Always fill the Android adaptive icon, full-bleed and opaque; never cut the art to a shape. Run it after every icon change.
 
 ## 13. Unity tools and save data

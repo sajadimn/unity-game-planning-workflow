@@ -122,7 +122,7 @@ It never makes art or sound. When a step needs an asset it asks you to send it o
 - New text is checked in both languages by screenshot.
 
 ### Sprites and icon
-- Fixed sprite import settings and atlases; Figma exports at 2×.
+- Fixed sprite import settings and atlases.
 - App icon from your art with the game-icon package; the Android adaptive icon is always filled.
 
 ### Unity, saves and builds
