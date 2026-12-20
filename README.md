@@ -56,7 +56,7 @@ It asks for the game name and project folder, your references (videos, files, li
 - Creates the Unity project with the Unity version you chose, with Git, a `.gitignore` and the PR template.
 - Downloads the **latest release** of every package the GDD needs, plus their package dependencies, into `LocalPackages/` and lists them in `Packages/manifest.json`.
 - Creates the Loading (build index 0), Menu and Game scenes, the Assets folder layout and the aspect-ratio canvas setup.
-- Sets portrait, Android and iOS player settings, Sprite Atlas V2 and the localization setup.
+- Sets portrait, Android and iOS player settings and Sprite Atlas V2.
 - Writes `CLAUDE.md` = `AGENTS.md`, the docs, graphify and a read-only Sonnet explorer subagent.
 - Checks everything compiles (install order, SDK notes and harmless console notices are in `reference/package-setup.md`).
 
@@ -123,12 +123,12 @@ It never makes art or sound. When a step needs an asset it asks you to send it o
 
 ### Sprites and icon
 - Fixed sprite import settings and atlases.
-- App icon from your art with the game-icon package; the Android adaptive icon is always filled.
+- App icon from your art with the game-icon package.
 
 ### Unity, saves and builds
 - Uses Unity MCP, then the Unity CLI, then tells you what to click.
 - **Never changes your save data:** backs it up before play-mode runs and restores it after.
-- Packages never edit project manifests; release builds use R8 with optimization.
+- Release builds use R8 with optimization.
 - Never opens or prints secrets (keystores, Firebase files, save keys) and never edits SDK folders.
 - Save keys are created once per project and never edited, printed or regenerated; a released game keeps its current keys.
 

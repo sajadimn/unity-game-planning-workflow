@@ -26,7 +26,7 @@ If a step is too big at planning, ask to split it.
   - Create the project with Unity <version> (the version the user chose); Git with a Unity `.gitignore` and `pull_request_template.md`.
   - Fetch the `noname-oneup-*` list from GitHub; download the latest release of each package in the GDD's feature-to-package map, plus their package dependencies, into `LocalPackages/`; list them in `Packages/manifest.json`. Follow the skill's `reference/package-setup.md`.
   - Loading (build index 0), Menu and Game scenes; the Assets folder skeleton; the aspect-ratio canvas setup.
-  - Portrait, Android and iOS player settings; Sprite Atlas V2 enabled; `OneUp/Localization/Setup`.
+  - Portrait, Android and iOS player settings; Sprite Atlas V2 enabled.
   - graphify, the read-only Sonnet explorer in `.claude/agents/`, `CLAUDE.md` = `AGENTS.md`, docs skeleton.
 - **Tests:** FT00-01 every package resolves and its assembly loads · FT00-02 portrait only · FT00-03 the EditMode test assembly runs · FT00-04 empty Android and iOS development builds.
 - **Done when:** tests green, 0 compile errors, docs in `Docs/`, PR open.

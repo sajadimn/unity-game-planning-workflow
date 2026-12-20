@@ -15,7 +15,7 @@ Use this for any new Unity mobile game: writing the GDD, turning it into a roadm
 | `templates/FT_TEMPLATE.md`, `FEATURES_README.md` | `Docs/Features/_TEMPLATE.md`, `Docs/Features/README.md` |
 | `templates/pull_request_template.md` | project root |
 | `templates/EXPLORER_AGENT.md` | `.claude/agents/<game>-explorer.md` (read-only Sonnet explorer) |
-| `reference/package-setup.md` | package install order, SDK notes, harmless console notices, project settings |
+| `reference/package-setup.md` | package install order, the setting packages don't set, SDK notes, harmless console notices |
 | `reference/save-data-protection.md` | back up and restore the user's save data around play-mode runs |
 | `reference/unity-tools.md` | Unity MCP, Unity CLI, screenshots |
 | `scripts/unity_mcp.py`, `scripts/unity_run_tests.sh` | drive the Unity MCP server directly when its tools aren't connected |
@@ -357,15 +357,12 @@ Tests (EditMode unless noted):
   - **Ask the user to confirm every Persian translation** before using it.
   - In Persian text avoid brackets (not mirrored in mixed text) and check where ∞ and leading numbers land by screenshot.
 - Text fields are `RTLTextMeshPro`, never `TextMeshProUGUI` (setting text through a TMP reference skips Persian shaping).
-- Fonts: one font asset per language with a `Shadow` and a `NoShadow` material, from the `Fonts` table (`Fonts`, `MaterialShadow`, `MaterialNoShadow`), applied by `RTLFontChanger`. Never add per-screen font or material keys.
-- A label with its own outline/shadow color gets `RTLShadowColor`; every `RTLTextMeshPro` with Has Shadow has one.
-- Run `OneUp/Localization/Setup` once in a new project. Check new text in both languages by screenshot (size, vertical centering, sharpness).
-- `RTLFontChanger` subscribes to the locale change in `OnEnable`/`OnDisable`, so a switch in the scene's first frame isn't missed.
-- A game with its own font keeps `Fonts/English` and `Fonts/Persian`, each with the font, its font asset, `Shadow.mat` and `NoShadow.mat` (also their Addressables addresses); the Persian font asset is labeled `Preload`. Only `_MainTex` / `_GradientScale` follow the game's atlas (`_GradientScale` = atlas padding + 1).
+- Fonts and materials come from the localization package's `Fonts` table; never add per-screen font or material keys. A label with its own outline/shadow color sets it on its `RTLShadowColor`.
+- Check new text in both languages by screenshot (size, vertical centering, sharpness).
 
 ## 12. Sprites and app icon
 - UI images in `Sprites/UI/<Feature>/` (shared ones in `Sprites/UI/Assets/` with an atlas). Import: Sprite (2D and UI), Single, mesh Tight, no mipmaps, Bilinear, Clamp, alpha is transparency, PPU 100; Android override ASTC 6×6, max 512. Atlases: no rotation, no tight packing. Sprite Packer Mode: Sprite Atlas V2 - Enabled.
-- App icon: the **game-icon** package (`OneUp → Game Icon`) from the user's square art, into `Sprites/Icon` (adaptive in `Sprites/Icon/Adaptive`). Always fill the Android adaptive icon, full-bleed and opaque; never cut the art to a shape. Run it after every icon change.
+- App icon: the **game-icon** package (`OneUp → Game Icon`) from the user's square art, into `Sprites/Icon` (adaptive in `Sprites/Icon/Adaptive`). Run it after every icon change.
 
 ## 13. Unity tools and save data
 - Use the Unity MCP tools when connected (refresh, compile, console, scenes, tests). If the session's MCP failed but Unity is open, drive the server with `scripts/unity_mcp.py` / `scripts/unity_run_tests.sh`; otherwise the Unity CLI; otherwise tell the user exactly what to click and wait. Details: `reference/unity-tools.md`.
@@ -373,9 +370,8 @@ Tests (EditMode unless noted):
 - PlayMode runs may flip `ProjectSettings/EditorSettings.asset`: restore it, don't commit it.
 
 ## 14. Android, builds and protected files
-- Packages never edit a manifest in `Assets`; what they need goes in their own `.androidlib`, or into Unity's generated Gradle copy.
 - Release builds use R8: Minify Release on, Minify Debug off, a custom Proguard file with keep rules for Java classes called from C#, and `proguard-android-optimize.txt` in the launcher template. If R8 breaks an SDK, add a keep rule with a test; never turn optimization off.
 - Monetization, analytics and ads stay TBD until a step says otherwise.
 - Never edit SDK folders (Firebase, MaxSdk, GoogleMobileAds, Tapsell, GA-SDK, appmetrica, ExternalDependencyManager, Plugins/Sirenix, Plugins/Demigiant, TextMesh Pro).
 - Never open, print or change secrets: keystores, `google-services.json`, `GoogleService-Info.plist`, `EncryptedPlayerPrefsKeys.asset`. Ask before changing `Packages/manifest.json` (a step plan that names the package changes counts).
-- Save keys: `EncryptedPlayerPrefsKeysGenerator` (save package) creates `Assets/Settings/Resources/EncryptedPlayerPrefsKeys.asset` with random values once per project; commit it and never edit, print or regenerate it (players would lose their saves). A game already released gets that asset filled with its current keys instead.
+- Save keys (`EncryptedPlayerPrefsKeys.asset`, made by the save package): commit it, never edit, print or regenerate it (players would lose their saves). A game already released gets it filled with its current keys instead.
