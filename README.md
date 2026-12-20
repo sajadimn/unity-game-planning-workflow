@@ -54,7 +54,7 @@ It asks for the game name and project folder, your references (videos, files, li
 
 ### 4. Step 00 — project setup
 - Creates the Unity project with the Unity version you chose, with Git, a `.gitignore` and the PR template.
-- Downloads the **latest release** of every package the GDD needs, plus their package dependencies, into `LocalPackages/` and lists them in `Packages/manifest.json`.
+- Brings in only the packages Step 00 itself uses. Every other package comes later, with the step that first uses it.
 - Creates the Loading (build index 0), Menu and Game scenes, the Assets folder layout and the aspect-ratio canvas setup.
 - Sets portrait, Android and iOS player settings and Sprite Atlas V2.
 - Writes `CLAUDE.md` = `AGENTS.md`, the docs, graphify and a read-only Sonnet explorer subagent.
@@ -69,7 +69,7 @@ It asks for the game name and project folder, your references (videos, files, li
 6. **Review:** say "Address the review on PR #N" and it fixes your comments with tests and replies.
 
 ### 6. Adding packages
-Whenever a step needs a package the project doesn't have, it downloads the latest release from GitHub, adds it to the manifest and brings in its dependencies. Packages already in the project are not updated. A package added to GitHub later is picked up automatically.
+A package comes in only when a step first uses it (no packages ahead of time, Step 00 included): that step downloads the latest release from GitHub, adds it to the manifest and brings in its dependencies. Packages already in the project are not updated. A package added to GitHub later is picked up automatically.
 
 ### 7. Art and audio
 It never makes art or sound. When a step needs an asset it asks you to send it or approve a placeholder (`PH_<Asset>`), tracked under "Placeholders to replace" so none ships by mistake.

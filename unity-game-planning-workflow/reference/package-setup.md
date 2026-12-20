@@ -2,9 +2,9 @@
 
 Every `noname-oneup` package works on any Unity version and sets itself up on import (dependency manager, Odin options, localization setup, the `UI` table, per-game config assets). Always take each package's latest release from GitHub (SKILL.md section 2), never from another project.
 
-## New project order
+## Adding packages
 
-1. Create the project with the Unity version the user chose. Any platform works; switch to Android when you start building.
+1. Any platform works; switch to Android when you start building.
 2. Download the tarballs into `LocalPackages/` and list them in `Packages/manifest.json`.
 3. Open the Editor (not batch mode: the package installers only run in a normal Editor). Answer the **Missing Signature** window by keeping the packages.
 4. Wait for the installers (about 10 minutes, several reloads; the Editor may restart once).
