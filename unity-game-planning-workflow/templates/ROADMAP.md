@@ -23,7 +23,7 @@ If a step is too big at planning, ask to split it.
 - **Goal:** an empty Unity project that compiles with the packages the GDD needs, under Git, with the docs in `Docs/`.
 - **Branch:** `step/00-project-setup` · **Feature doc:** FT-00 Project setup
 - **Build:**
-  - Create the project; Git with a Unity `.gitignore` and `pull_request_template.md`.
+  - Create the project with Unity <version> (the version the user chose); Git with a Unity `.gitignore` and `pull_request_template.md`.
   - Fetch the `noname-oneup-*` list from GitHub; download the latest release of each package in the GDD's feature-to-package map, plus their package dependencies, into `LocalPackages/`; list them in `Packages/manifest.json`. Follow the skill's `reference/package-setup.md`.
   - Loading (build index 0), Menu and Game scenes; the Assets folder skeleton; the aspect-ratio canvas setup.
   - Portrait, Android and iOS player settings; Sprite Atlas V2 enabled; `OneUp/Localization/Setup`.

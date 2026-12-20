@@ -38,7 +38,7 @@ Zip the `unity-game-planning-workflow` folder (the one containing `SKILL.md`) an
 ## What it does, from idea to game
 
 ### 1. Setup questions
-It asks for the game name and project folder, your references (videos, files, links), the platforms (default: portrait, Android and iOS). Anything you haven't decided is marked **TBD** and planned so it can be added later. Stores aren't asked: every game targets every store the marketplace package supports.
+It asks for the game name and project folder, your references (videos, files, links), the Unity version to create the project with, and the platforms (default: portrait, Android and iOS). Anything you haven't decided is marked **TBD** and planned so it can be added later. Stores aren't asked: every game targets every store the marketplace package supports.
 
 ### 2. Game design document
 - Written from your references into `Docs/<Game>_GDD.md`: overview, core loop, rules, levels, boosters/features, economy, screen flow, art and audio needs, tech, testing, open questions, roadmap summary.
@@ -53,7 +53,7 @@ It asks for the game name and project folder, your references (videos, files, li
 > MyGame Step 05 — Booster bar. Follow CLAUDE.md and show me the plan first.
 
 ### 4. Step 00 — project setup
-- Creates the Unity project with Git, a `.gitignore` and the PR template.
+- Creates the Unity project with the Unity version you chose, with Git, a `.gitignore` and the PR template.
 - Downloads the **latest release** of every package the GDD needs, plus their package dependencies, into `LocalPackages/` and lists them in `Packages/manifest.json`.
 - Creates the Loading (build index 0), Menu and Game scenes, the Assets folder layout and the aspect-ratio canvas setup.
 - Sets portrait, Android and iOS player settings, Sprite Atlas V2 and the localization setup.

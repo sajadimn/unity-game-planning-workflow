@@ -40,7 +40,7 @@ Use this for any new Unity mobile game: writing the GDD, turning it into a roadm
 ## 1. Setup questions (ask first)
 1. Game name and project folder path.
 2. Reference material (footage, files, links).
-3. Platforms (default: mobile portrait, Android + iOS).
+3. Unity version to create the project with, and platforms (default: mobile portrait, Android + iOS). The version is used only to create the project: every package works on any version.
 4. Anything not decided yet (e.g. backend) is marked **TBD** and planned so it can be added later.
 
 Stores are not asked: every game targets all stores supported by the marketplace package.
@@ -78,7 +78,7 @@ Never copy keys or secrets between projects (EncryptedPlayerPrefsKeys asset, key
 - From `templates/ROADMAP.md`. Break the GDD into many small steps grouped in phases. No step should need one giant prompt.
 - Each step has: goal, branch name, feature doc, build list, tests (acceptance), done when, what the user checks by hand, related open questions, and a ready-to-paste prompt, e.g. `"<Game> Step NN — <title>. Follow CLAUDE.md and show me the plan first."`
 - Typical phases: foundation (setup, UserManager/LoadingManager, test infrastructure) → core rules in pure C# (EditMode TDD) → presentation and first playable → content and onboarding → boosters/features → meta → monetization and release.
-- **Step 00 — Project setup**: create the Unity project, move the GDD and roadmap into `Docs/`, fetch the package list from GitHub and download the latest release of the packages the GDD's feature-to-package map needs (plus their dependencies) into LocalPackages (section 2; packages later steps need are brought in by those steps), install graphify, add Sonnet read-only explorer subagents in `.claude/agents/`, create the docs from `templates/`, and check the packages compile (install order: `reference/package-setup.md`). Also create the three scenes (Loading at build index 0, Menu, Game), the Assets folder skeleton (section 8), and the aspect-ratio canvas setup (section 9).
+- **Step 00 — Project setup**: create the Unity project with the Unity version the user chose, move the GDD and roadmap into `Docs/`, fetch the package list from GitHub and download the latest release of the packages the GDD's feature-to-package map needs (plus their dependencies) into LocalPackages (section 2; packages later steps need are brought in by those steps), install graphify, add Sonnet read-only explorer subagents in `.claude/agents/`, create the docs from `templates/`, and check the packages compile (install order: `reference/package-setup.md`). Also create the three scenes (Loading at build index 0, Menu, Game), the Assets folder skeleton (section 8), and the aspect-ratio canvas setup (section 9).
 
 ## 5. Development workflow (write into CLAUDE.md / AGENTS.md)
 1. **One step per session**, only the step the user names. Read `Docs/PROGRESS.md` first.
