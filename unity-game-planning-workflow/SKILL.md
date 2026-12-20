@@ -52,6 +52,7 @@ Repos: `https://github.com/sajadimn/noname-oneup-<name>`. Each has GitHub Releas
 1. List the repos (signed in with `gh`, so private repos such as odin are included): `gh repo list sajadimn --limit 500 --json name,description,isArchived -q '.[] | select(.name | startswith("noname-oneup-")) | select(.isArchived | not) | "\(.name)\t\(.description)"'`.
 2. For a package whose description doesn't say enough, read its README: `gh api repos/sajadimn/<repo>/readme -q .content | base64 -d`.
 3. Map features to packages from this list. A package that is new since the last plan is considered like any other.
+4. Package names in this skill (page-manager, localization, utility, save…) are examples of how a job was done when the skill was written, never a complete or fixed list. When a package on GitHub does a job better or covers a job this skill does by hand, use that package and follow its README, even if this skill never names it.
 
 **Bring a package in, at its latest version, whenever a step needs it** (Step 00 for the packages its plan names, any later step for a package it needs that the project doesn't have yet or has at an older version):
 1. Latest release: `gh release view -R sajadimn/<repo> --json tagName,assets -q '.tagName, (.assets[] | select(.name | endswith(".tgz")) | .name)'`.
