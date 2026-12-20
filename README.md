@@ -20,10 +20,10 @@ The skill itself is [`unity-game-planning-workflow/SKILL.md`](unity-game-plannin
 
 ```
 /plugin marketplace add sajadimn/unity-game-planning-workflow
-/plugin install unity-game-planning-workflow@sajadimn
+/plugin install unity-game-planning-workflow@noname-oneup
 ```
 
-Run `/plugin marketplace update sajadimn` (or turn on auto-update for the marketplace in `/plugin`) to get new versions after a change is merged.
+Run `/plugin marketplace update noname-oneup` (or turn on auto-update for the marketplace in `/plugin`) to get new versions after a change is merged.
 
 ### Claude Code (manual copy)
 
