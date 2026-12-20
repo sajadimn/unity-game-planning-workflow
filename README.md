@@ -90,6 +90,7 @@ It never makes art or sound. When a step needs an asset it asks you to send it o
 - Standard names: `…Manager`, `…Page`, `RTL…`, and `GameManager`, `LoadingManager`, `UserManager`, `LevelManager` for their usual jobs.
 - Code snippets you send are used as written.
 - Unneeded files are deleted (git keeps them) and you're told; no `_Legacy` folders. Assets move with their `.meta`.
+- "Remove unused files" removes only what nothing references, and the empty folders left behind.
 
 ### Architecture
 - **UserManager** owns all player data (one `UserData`, saved through the save package) and all configs (one ScriptableObject per feature, lazy getters). Pages and gameplay never touch saves or configs directly. Packages handle their own config, data and analytics.
@@ -129,6 +130,7 @@ It never makes art or sound. When a step needs an asset it asks you to send it o
 - **Never changes your save data:** backs it up before play-mode runs and restores it after.
 - Packages never edit project manifests; release builds use R8 with optimization.
 - Never opens or prints secrets (keystores, Firebase files, save keys) and never edits SDK folders.
+- Save keys are created once per project and never edited, printed or regenerated; a released game keeps its current keys.
 
 ## Files it creates
 

@@ -36,6 +36,7 @@ Use this for any new Unity mobile game: writing the GDD, turning it into a roadm
 - Names: managers `…Manager`, pages `…Page` / `…Controller`, RTL text helpers `RTL…`. A class doing a standard job keeps the standard name (`GameManager`, `LoadingManager`, `UserManager`, `LevelManager`). Never invent names like `<Game>Controller` or `BootLoader`.
 - When the user sends a code snippet, use it as written (drop comments, camelCase parameters). Where they sent none, copy how the existing methods of that class build their data; don't swap in your own helper.
 - A file that is no longer needed is deleted (git keeps it) and the user is told; never move files to `_Legacy` or any set-aside folder. Move Unity assets with their `.meta` so GUIDs survive.
+- When the user asks to remove unused files, remove only what nothing references (GUIDs in scenes, prefabs, assets, Addressables; names used by code), and remove the folders (and their `.meta`) left empty. Files moved into a `…~` folder need `git add -f` (a global `*~` gitignore would turn the move into a delete).
 
 ## 1. Setup questions (ask first)
 1. Game name and project folder path.
@@ -348,6 +349,8 @@ Tests (EditMode unless noted):
 - Fonts: one font asset per language with a `Shadow` and a `NoShadow` material, from the `Fonts` table (`Fonts`, `MaterialShadow`, `MaterialNoShadow`), applied by `RTLFontChanger`. Never add per-screen font or material keys.
 - A label with its own outline/shadow color gets `RTLShadowColor`; every `RTLTextMeshPro` with Has Shadow has one.
 - Run `OneUp/Localization/Setup` once in a new project. Check new text in both languages by screenshot (size, vertical centering, sharpness).
+- `RTLFontChanger` subscribes to the locale change in `OnEnable`/`OnDisable`, so a switch in the scene's first frame isn't missed.
+- A game with its own font keeps `Fonts/English` and `Fonts/Persian`, each with the font, its font asset, `Shadow.mat` and `NoShadow.mat` (also their Addressables addresses); the Persian font asset is labeled `Preload`. Only `_MainTex` / `_GradientScale` follow the game's atlas (`_GradientScale` = atlas padding + 1).
 
 ## 12. Sprites and app icon
 - UI images in `Sprites/UI/<Feature>/` (shared ones in `Sprites/UI/Assets/` with an atlas), exported at 2× design size. Import: Sprite (2D and UI), Single, mesh Tight, no mipmaps, Bilinear, Clamp, alpha is transparency, PPU 100; Android override ASTC 6×6, max 512. Atlases: no rotation, no tight packing. Sprite Packer Mode: Sprite Atlas V2 - Enabled.
@@ -364,3 +367,4 @@ Tests (EditMode unless noted):
 - Monetization, analytics and ads stay TBD until a step says otherwise.
 - Never edit SDK folders (Firebase, MaxSdk, GoogleMobileAds, Tapsell, GA-SDK, appmetrica, ExternalDependencyManager, Plugins/Sirenix, Plugins/Demigiant, TextMesh Pro).
 - Never open, print or change secrets: keystores, `google-services.json`, `GoogleService-Info.plist`, `EncryptedPlayerPrefsKeys.asset`. Ask before changing `Packages/manifest.json` (a step plan that names the package changes counts).
+- Save keys: `EncryptedPlayerPrefsKeysGenerator` (save package) creates `Assets/Settings/Resources/EncryptedPlayerPrefsKeys.asset` with random values once per project; commit it and never edit, print or regenerate it (players would lose their saves). A game already released gets that asset filled with its current keys instead.
