@@ -10,6 +10,7 @@ The skill is [`unity-game-planning-workflow/SKILL.md`](unity-game-planning-workf
 - [What it does, from idea to game](#what-it-does-from-idea-to-game)
 - [Rules it follows](#rules-it-follows)
 - [Files it creates](#files-it-creates)
+- [Changing the skill](#changing-the-skill)
 - [What's in this repo](#whats-in-this-repo)
 
 ## Install
@@ -99,7 +100,7 @@ It never makes art or sound. When a step needs an asset it asks you to send it o
 ### Tests
 - Test-driven, in order: doc → red → green → refactor → docs.
 - Tests named after their IDs (`FT05_01_…`) and tagged with the rules they cover (`[Property("Rule", "R-xx")]`).
-- **Required:** a test for every win and every lose condition; layout tests at 9:16, 9:19.5, 9:21 and 3:4.
+- **Required:** a test for every win and every lose condition; layout tests at 9:16, 9:19.5, 9:21 and 3:4; a test that every feature config is loaded by `LoadingManager` at boot.
 - Only new and changed tests run during a step; tests are never removed to save time.
 - Done = all feature tests green, 0 compile errors, docs updated, PR open. ✅ only after you merge.
 
@@ -145,6 +146,10 @@ It never makes art or sound. When a step needs an asset it asks you to send it o
     TESTING_STRATEGY.md
     Features/README.md, _TEMPLATE.md, FT-xx_<feature>.md
 ```
+
+## Changing the skill
+
+Every change goes through a pull request and **bumps `version` in `.claude-plugin/plugin.json`**: Claude Code only updates an installed plugin when its version goes up.
 
 ## What's in this repo
 

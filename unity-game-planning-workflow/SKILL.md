@@ -96,6 +96,7 @@ Repos: `https://github.com/sajadimn/noname-oneup-<name>`. Each has GitHub Releas
    - Pure rules in the Core assembly, MonoBehaviours thin, view logic in testable helpers.
    - **Win/Loss tests are required**: one test for every win condition and every lose condition, checking they trigger correctly and consistently (never both, never twice).
    - **Aspect-ratio tests are required** for 9:16, 9:19.5, 9:21 and 3:4 (see section 9).
+   - **Config-at-boot test is required:** every config getter is loaded by LoadingManager (see section 7).
    - For each change run only the new and edited tests (`--filter`); never remove tests to save time.
    - Follow `Docs/TESTING_STRATEGY.md` (from `templates/TESTING_STRATEGY.md`).
 5. **Done** = every test in the feature doc 🟢, 0 compile errors, docs updated, PR open with the manual checklist. ✅ only after the user merges; until then 🟦 In review.
@@ -169,7 +170,7 @@ Assets/Scenes/Loading.unity          // build index 0, then Menu, Game
 1. `Awake`: `vSyncCount = 0`, target frame rate; start region, then marketplace/purchase.
 2. `Start` coroutine: show loading, progress 0.5, wait for store data, 0.8.
 3. `UserManager.Instance.CreateUserData()`, then boot-time data fixes.
-4. Warm every config getter (one line per config).
+4. Warm every config getter (one line per config). **Required test:** an EditMode test finds every `Get…Configs()` getter on UserManager by reflection, checks each returns its asset, and checks LoadingManager warms each one at boot; a new config with no warm-up line fails it.
 5. Start SDK packages used (ads, consent, vibration, notifications), then `ApplySavedPreferences()`.
 6. Wait for localization, set language (saved, else default).
 7. Progress 1, pick first scene from user data, `LoadingController.ShowPage(new LoadData { fromScene = "Loading", toScene = ... })`.
