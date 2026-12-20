@@ -38,7 +38,7 @@ Zip the `unity-game-planning-workflow` folder (the one containing `SKILL.md`) an
 ## What it does, from idea to game
 
 ### 1. Setup questions
-It asks for the game name and project folder, your references (videos, files, links), the Unity version to create the project with, and the platforms (default: portrait, Android and iOS). Anything you haven't decided is marked **TBD** and planned so it can be added later. Stores aren't asked: every game targets every store the marketplace package supports.
+It asks for the game name and project folder, your references (videos, files, links), the Unity version to create the project with, and the platforms (default: portrait, Android and iOS). Anything you haven't decided is marked **TBD** and planned so it can be added later.
 
 ### 2. Game design document
 - Written from your references into `Docs/<Game>_GDD.md`: overview, core loop, rules, levels, boosters/features, economy, screen flow, art and audio needs, tech, testing, open questions, roadmap summary.

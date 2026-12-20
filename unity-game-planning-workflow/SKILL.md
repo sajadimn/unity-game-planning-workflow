@@ -52,8 +52,6 @@ Use this for any new Unity mobile game: writing the GDD, turning it into a roadm
 3. Unity version to create the project with, and platforms (default: mobile portrait, Android + iOS). The version is used only to create the project: every package works on any version.
 4. Anything not decided yet (e.g. backend) is marked **TBD** and planned so it can be added later.
 
-Stores are not asked: every game targets all stores supported by the marketplace package.
-
 ## 2. Packages (noname-oneup)
 Repos: `https://github.com/sajadimn/noname-oneup-<name>`. Each has GitHub Releases with a `.tgz` attached. New packages are added over time, so **never use a fixed list**: always fetch the current list from GitHub.
 
