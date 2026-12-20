@@ -69,7 +69,7 @@ It asks for the game name and project folder, your references (videos, files, li
 6. **Review:** say "Address the review on PR #N" and it fixes your comments with tests and replies.
 
 ### 6. Adding packages
-A package comes in only when a step first uses it (no packages ahead of time, Step 00 included): that step downloads the latest release from GitHub, adds it to the manifest and brings in its dependencies. Packages already in the project are not updated. A package added to GitHub later is picked up automatically.
+A package comes in only when the step you are developing writes game code that needs it (no packages ahead of time, Step 00 included): that step downloads the latest release from GitHub, adds it to the manifest and brings in its dependencies. Packages already in the project are not updated. A package added to GitHub later is picked up automatically.
 
 ### 7. Art and audio
 It never makes art or sound. When a step needs an asset it asks you to send it or approve a placeholder (`PH_<Asset>`), tracked under "Placeholders to replace" so none ships by mistake.
