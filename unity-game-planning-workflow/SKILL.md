@@ -73,7 +73,6 @@ Repos: `https://github.com/sajadimn/noname-oneup-<name>`. Each has GitHub Releas
 7. Name in the step plan every package added or updated, with its old and new version, so the user approves it with the plan.
 8. If a release, `.tgz` or access is missing, stop and ask.
 
-Only the current project moves to new package versions; other games keep theirs until the user asks.
 
 ## 3. GDD
 - Markdown file `<Game>_GDD.md` from `templates/GDD.md`, built from the reference material. It is the only source of truth for gameplay: rules numbered R-xx, decisions in its decision log with the date.
