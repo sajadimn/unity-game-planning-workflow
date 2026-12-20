@@ -61,7 +61,7 @@ Repos: `https://github.com/sajadimn/noname-oneup-<name>`. Each has GitHub Releas
 3. Map features to packages from this list. A package that is new since the last plan is considered like any other.
 4. Package names in this skill (page-manager, localization, utility, save…) are examples of how a job was done when the skill was written, never a complete or fixed list. When a package on GitHub does a job better or covers a job this skill does by hand, use that package and follow its README, even if this skill never names it.
 
-**Bring a package in, at its latest version, whenever a step needs it** (Step 00 for the packages the GDD needs, any later step for a package the project doesn't have yet). Packages already in the project are not updated by this skill.
+**Bring a package in, at its latest version, whenever a step needs it** (Step 00 for the packages the GDD needs, any later step for a package the project doesn't have yet). The step plan lists the packages it will add; adding them waits for the user's OK on that plan (section 14). Packages already in the project are not updated by this skill.
 1. Latest release: `gh release view -R sajadimn/<repo> --json tagName,assets -q '.tagName, (.assets[] | select(.name | endswith(".tgz")) | .name)'`.
 2. Download it: `gh release download <tag> -R sajadimn/<repo> -p '*.tgz' -D LocalPackages`.
 3. Read its package id, version and dependencies from the tarball: `tar -xzOf LocalPackages/<file>.tgz package/package.json`.
@@ -281,5 +281,5 @@ Tests (EditMode unless noted):
 ## 14. Android, builds and protected files
 - Release builds use R8: Minify Release on, Minify Debug off, a custom Proguard file with keep rules for Java classes called from C#, and `proguard-android-optimize.txt` in the launcher template. If R8 breaks an SDK, add a keep rule with a test; never turn optimization off.
 - Never edit third-party SDK folders.
-- Never open, print or change secrets: keystores, `google-services.json`, `GoogleService-Info.plist`, `EncryptedPlayerPrefsKeys.asset`. Ask before changing `Packages/manifest.json`.
+- Never open, print or change secrets: keystores, `google-services.json`, `GoogleService-Info.plist`, `EncryptedPlayerPrefsKeys.asset`. Ask before changing `Packages/manifest.json`: a step adds packages to it only after the user approves the step plan that lists them (in Step 00, the whole list of packages the GDD needs, asked once); any other manifest change is asked separately.
 - Save keys (`EncryptedPlayerPrefsKeys.asset`, made by the save package): commit it, never edit, print or regenerate it (players would lose their saves). A game already released gets it filled with its current keys instead.
