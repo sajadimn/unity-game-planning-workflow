@@ -1,33 +1,29 @@
-# Unity Game Planning Workflow (Claude skill)
+# Unity Game Planning Workflow
 
-A [Claude](https://claude.com) skill for planning and building a Unity mobile game step by step. It turns your reference material into a game design document (GDD), breaks that into a roadmap of small steps, sets up the project with the `noname-oneup` Unity packages, and then builds the game one step at a time: a plan you approve first, tests for every feature, one branch and pull request per step.
+A [Claude](https://claude.com) skill (and Claude Code plugin) for making Unity mobile games step by step with the [`noname-oneup`](https://github.com/sajadimn?tab=repositories&q=noname-oneup) packages. It turns your references into a game design document (GDD), splits that into a roadmap of small steps, sets up the project, and then builds the game one approved step at a time: a plan you approve, tests first, one branch and pull request per step, docs always current.
 
-The skill itself is [`unity-game-planning-workflow/SKILL.md`](unity-game-planning-workflow/SKILL.md).
+The skill is [`unity-game-planning-workflow/SKILL.md`](unity-game-planning-workflow/SKILL.md), with its templates, references and scripts next to it.
 
-## What it covers
+## Contents
 
-- **Golden rules:** never guess (unclear points become questions), never create art or sounds (you send yours or approve a placeholder), reuse the packages first, keep the docs current.
-- **GDD:** built from your references, every feature mapped to a package, open questions numbered Q-01, Q-02…
-- **Roadmap:** many small steps in phases, each with a goal, branch, tests and a ready-to-paste prompt. Step 00 is project setup.
-- **Development workflow:** plan first, automated tests (including required win/loss and aspect-ratio tests), one branch per step, a PR you merge yourself, one doc per feature.
-- **Core code pattern:** `UserManager` for all player data and configs, `LoadingManager` for the boot sequence, with a code skeleton.
-- **Assets folder structure:** where scenes, feature scripts, configs, prefabs, sprites and tests go, and the rules for adding a new feature.
-- **Aspect ratios:** supporting every screen shape with `TransformAspectScaler` from the utility package, the canvas setup, and where to put the scaler.
+- [Install](#install)
+- [What it does, from idea to game](#what-it-does-from-idea-to-game)
+- [Rules it follows](#rules-it-follows)
+- [Files it creates](#files-it-creates)
+- [What's in this repo](#whats-in-this-repo)
 
 ## Install
 
-### Claude Code (from GitHub, stays up to date)
+### Claude Code (from GitHub, updates itself)
 
 ```
 /plugin marketplace add sajadimn/unity-game-planning-workflow
 /plugin install unity-game-planning-workflow@noname-oneup
 ```
 
-Run `/plugin marketplace update noname-oneup` (or turn on auto-update for the marketplace in `/plugin`) to get new versions after a change is merged.
+Turn on auto-update for the `noname-oneup` marketplace in `/plugin`, or run `/plugin marketplace update noname-oneup` to get changes after they are merged.
 
 ### Claude Code (manual copy)
-
-Copy the skill folder into your personal skills folder (available in every project):
 
 ```bash
 git clone https://github.com/sajadimn/unity-game-planning-workflow.git
@@ -35,42 +31,134 @@ mkdir -p ~/.claude/skills
 cp -R unity-game-planning-workflow/unity-game-planning-workflow ~/.claude/skills/
 ```
 
-Or, for one project only, copy it into that project's `.claude/skills/` folder. Restart Claude Code; the skill then shows up in its skill list and loads by itself when you ask to plan or build a Unity game.
-
 ### Claude app (claude.ai / desktop)
 
-Zip the `unity-game-planning-workflow` folder (the one containing `SKILL.md`) and upload it in the **Skills** section of the app's settings.
+Zip the `unity-game-planning-workflow` folder (the one containing `SKILL.md`) and upload it under **Skills** in the app's settings.
 
-## How to use
+## What it does, from idea to game
 
-1. **Start a new game.** Tell Claude something like:
-   > Use the unity-game-planning-workflow skill. I want to make a new Unity mobile game.
+### 1. Setup questions
+It asks for the game name and project folder, your references (videos, files, links), the Unity version to create the project with, and the platforms (default: portrait, Android and iOS). Anything you haven't decided is marked **TBD** and planned so it can be added later. Stores aren't asked: every game targets every store the marketplace package supports.
 
-2. **Answer the setup questions.** Claude asks for:
-   - the game name and the project folder path,
-   - your reference material (gameplay videos, files, links),
-   - the Unity version and platforms (default: portrait, Android and iOS),
-   - anything not decided yet, which is marked **TBD** and planned so it can be added later.
+### 2. Game design document
+- Written from your references into `Docs/<Game>_GDD.md`: overview, core loop, rules, levels, boosters/features, economy, screen flow, art and audio needs, tech, testing, open questions, roadmap summary.
+- Every gameplay rule is numbered (**R-01, R-02…**) and is the source of truth.
+- Every unclear point becomes a numbered question (**Q-01…**). Core-rule questions are asked first; your answers go back in as rules, with your name and the date in the decision log.
+- Unconfirmed points are marked **[Seen] / [Inferred] / [Proposed]** and asked about before they are built.
+- **Feature-to-package map:** it lists every `noname-oneup-*` repo on GitHub (new and private ones included) and maps each feature to a package. New code is written only where no package fits.
 
-3. **Review the GDD.** Claude writes `<Game>_GDD.md` from your references, maps each feature to a package, and lists every unclear point as a numbered question. Answer the core-rule questions first; Claude writes your answers back into the GDD as numbered rules.
+### 3. Roadmap
+`Docs/ROADMAP.md`: the game split into many small steps in phases (foundation → core rules → first playable → content → features → meta → monetization and release). Each step has a goal, branch, feature doc, build list, tests, "done when", what you check by hand, its open questions and a prompt you paste, for example:
 
-4. **Review the roadmap.** Claude writes `ROADMAP.md`: the game split into small steps grouped in phases. Each step has a goal, a branch name, its tests, related open questions and a prompt you can paste.
+> MyGame Step 05 — Booster bar. Follow CLAUDE.md and show me the plan first.
 
-5. **Run Step 00 (project setup).** Paste its prompt. Claude creates the Unity project, moves the GDD and roadmap into `Docs/`, looks up every `noname-oneup` package on GitHub and downloads the latest release of the ones the game needs into `LocalPackages/`, creates the Loading, Menu and Game scenes, the Assets folder skeleton and the aspect-ratio canvas setup, sets up the docs, `CLAUDE.md` / `AGENTS.md` and explorer subagents, and checks everything compiles.
+### 4. Step 00 — project setup
+- Creates the Unity project with the Unity version you chose, with Git, a `.gitignore` and the PR template.
+- Downloads the **latest release** of every package the GDD needs, plus their package dependencies, into `LocalPackages/` and lists them in `Packages/manifest.json`.
+- Creates the Loading (build index 0), Menu and Game scenes, the Assets folder layout and the aspect-ratio canvas setup.
+- Sets portrait, Android and iOS player settings, Sprite Atlas V2 and the localization setup.
+- Writes `CLAUDE.md` = `AGENTS.md`, the docs, graphify and a read-only Sonnet explorer subagent.
+- Checks everything compiles (install order, SDK notes and harmless console notices are in `reference/package-setup.md`).
 
-6. **Build the game one step at a time.** For each step, paste its prompt, for example:
-   > MyGame Step 05 — Booster bar. Follow CLAUDE.md and show me the plan first.
+### 5. Every later step
+1. **Plan:** the feature doc, tests, files, packages added or updated (old → new version), docs to update, assets needed and questions. It waits for your OK.
+2. **Tests first:** writes the tests, confirms they fail, commits `tests (red)`.
+3. **Code:** the simplest code that passes, commits `(green)`, then refactors.
+4. **Docs:** marks tests 🟢 and updates the feature doc, GDD, roadmap and `PROGRESS.md`.
+5. **Pull request** with a filled template and a manual checklist. You review and merge.
+6. **Review:** say "Address the review on PR #N" and it fixes your comments with tests and replies.
 
-   For every step Claude will:
-   - show you a plan and wait for your OK,
-   - write the tests, then the code, on its own branch `step/NN-<slug>`,
-   - write or update the feature doc and update the GDD, roadmap and `Docs/PROGRESS.md`,
-   - open a pull request to `main` with a manual checklist.
+### 6. Packages, any time
+Whenever a step needs a package the project doesn't have, or has at an older version, it downloads the latest release from GitHub, keeps one tarball per package, updates the manifest and brings in its dependencies. A package added to GitHub later is picked up automatically.
 
-   You review and merge the PR yourself, then send the next step's prompt.
+### 7. Art and audio
+It never makes art or sound. When a step needs an asset it asks you to send it or approve a placeholder (`PH_<Asset>`), tracked under "Placeholders to replace" so none ships by mistake.
 
-7. **Art and audio.** Whenever a step needs an asset, Claude asks you to send it or to approve a placeholder (`PH_<Asset>`). Placeholders are tracked in `Docs/PROGRESS.md` under "Placeholders to replace" so none ships by mistake.
+## Rules it follows
 
-## Packages
+### Golden rules
+- **Never guess.** Anything unclear is asked. Nothing marked TBD or OPEN is built. Once you've decided what you want, it picks the technical details and reports them in the PR.
+- **Never creates art, models, animations, icons or sounds**, and never copies them from references.
+- **Packages first.** Never brings packages, package files or keys from another game, and never names another game in docs, code, commits or PRs.
+- **Docs always current**, without being asked.
+- **Never judges level difficulty**: you supply the levels; it reports only winnable or not.
+- **Short chat:** results, decisions and questions. No file lists or code unless you ask; a question gets an answer and nothing else.
 
-The skill uses the public `noname-oneup-*` Unity packages (`https://github.com/sajadimn/noname-oneup-<name>`), each installed from the `.tgz` attached to its GitHub release. The skill fetches the current list from GitHub each time (new packages included) and brings in the latest release of a package whenever a step needs it; see section 2 of the skill.
+### Code
+- No comments in code. No namespace in game scripts.
+- One class per file, `[SerializeField] private` fields, no magic numbers (tuning lives in configs).
+- Standard names: `…Manager`, `…Page`, `RTL…`, and `GameManager`, `LoadingManager`, `UserManager`, `LevelManager` for their usual jobs.
+- Code snippets you send are used as written.
+- Unneeded files are deleted (git keeps them) and you're told; no `_Legacy` folders. Assets move with their `.meta`.
+
+### Architecture
+- **UserManager** owns all player data (one `UserData`, saved through the save package) and all configs (one ScriptableObject per feature, lazy getters). Pages and gameplay never touch saves or configs directly. Packages handle their own config, data and analytics.
+- **LoadingManager** boot order: region → marketplace → user data → every config → SDK packages → language → first scene.
+- Pure rules in a `<Game>.Core` assembly (no UnityEngine), thin MonoBehaviours.
+- A fixed Assets folder layout (plural folder names, one folder per feature).
+
+### Tests
+- Test-driven, in order: doc → red → green → refactor → docs.
+- Tests named after their IDs (`FT05_01_…`) and tagged with the rules they cover (`[Property("Rule", "R-xx")]`).
+- **Required:** a test for every win and every lose condition; layout tests at 9:16, 9:19.5, 9:21 and 3:4.
+- Only new and changed tests run during a step; tests are never removed to save time.
+- Done = all feature tests green, 0 compile errors, docs updated, PR open. ✅ only after you merge.
+
+### Git and pull requests
+- One branch per step (`step/NN-<slug>`), in the project folder (no worktrees); asks before starting a new step while the previous PR is open.
+- Fixed commit sequence: plan → tests (red) → green → refactor/docs → progress. Stages only its own changes.
+- Checks the PR is still open before every push.
+- Never pushes to `main`, merges, approves, force-pushes, deletes branches or changes GitHub settings.
+- No game or project names in PRs or commits.
+
+### UI
+- Every page, popup and HUD is a `Page` subclass driven by `PageManager`; buttons are `UIButton`.
+- Every screen shape is handled by `TransformAspectScaler` with one canvas setup (1080×1920, match 0.5); no safe-area components.
+
+### Text
+- Every player-facing text in **English and Persian** (`UI` table, `RTLTextMeshPro`); you confirm every Persian translation.
+- One font per language with Shadow / NoShadow materials; per-label colors through `RTLShadowColor`.
+- New text is checked in both languages by screenshot.
+
+### Sprites and icon
+- Fixed sprite import settings and atlases; Figma exports at 2×.
+- App icon from your art with the game-icon package; the Android adaptive icon is always filled.
+
+### Unity, saves and builds
+- Uses Unity MCP, then the Unity CLI, then tells you what to click.
+- **Never changes your save data:** backs it up before play-mode runs and restores it after.
+- Packages never edit project manifests; release builds use R8 with optimization.
+- Never opens or prints secrets (keystores, Firebase files, save keys) and never edits SDK folders.
+
+## Files it creates
+
+```
+<Project>/
+  CLAUDE.md = AGENTS.md          instructions for Claude Code and Codex
+  pull_request_template.md
+  LocalPackages/                 one noname-oneup tarball per package
+  .claude/agents/<game>-explorer.md
+  Docs/
+    <Game>_GDD.md                rules R-xx, questions Q-xx, decision log
+    ROADMAP.md                   steps with prompts
+    PROGRESS.md                  status, placeholders to replace, open questions
+    TESTING_STRATEGY.md
+    Features/README.md, _TEMPLATE.md, FT-xx_<feature>.md
+```
+
+## What's in this repo
+
+```
+unity-game-planning-workflow/
+  SKILL.md                       the workflow and every rule
+  templates/                     CLAUDE.md, GDD, ROADMAP, PROGRESS, TESTING_STRATEGY,
+                                 feature doc, features index, PR template, explorer agent
+  reference/
+    package-setup.md             install order, SDK notes, harmless notices
+    save-data-protection.md      back up and restore save data around play-mode runs
+    unity-tools.md               Unity MCP, Unity CLI, screenshots
+  scripts/
+    unity_mcp.py                 call the Unity MCP server directly
+    unity_run_tests.sh           run Unity tests through it and wait for the result
+.claude-plugin/                  plugin and marketplace manifests
+```
