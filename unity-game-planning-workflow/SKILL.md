@@ -60,7 +60,7 @@ Repos: `https://github.com/sajadimn/noname-oneup-<name>`. Each has GitHub Releas
 2. Download it: `gh release download <tag> -R sajadimn/<repo> -p '*.tgz' -D LocalPackages`.
 3. Read its package id, version and dependencies from the tarball: `tar -xzOf LocalPackages/<file>.tgz package/package.json`.
 4. One tarball per package: remove the older tarball of the same package from `LocalPackages/`.
-5. Add or update the entry in `Packages/manifest.json`: `"<package id>": "file:../LocalPackages/<file>.tgz"`.
+5. Add or update the entry in `Packages/manifest.json`: `"<package id>": "file:../LocalPackages/<file>.tgz"`. Don't add a package that only helps installs from git URLs (such as `upm-git-dependency-resolver`): it does nothing for tarballs.
 6. Dependencies: tarballs don't resolve git dependencies, so for every `noname-oneup-*` (or other git) dependency in its `package.json`, bring that package in the same way and list it in the manifest too.
 7. Name in the step plan every package added or updated, with its old and new version, so the user approves it with the plan.
 8. If a release, `.tgz` or access is missing, stop and ask.
