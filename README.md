@@ -38,7 +38,7 @@ Zip the `unity-game-planning-workflow` folder (the one containing `SKILL.md`) an
 ## What it does, from idea to game
 
 ### 1. Setup questions
-It asks for the game name and project folder, your references (videos, files, links), the Unity version and platforms (default: portrait, Android and iOS). Anything you haven't decided is marked **TBD** and planned so it can be added later. Stores aren't asked: every game targets every store the marketplace package supports.
+It asks for the game name and project folder, your references (videos, files, links), the platforms (default: portrait, Android and iOS). Anything you haven't decided is marked **TBD** and planned so it can be added later. Stores aren't asked: every game targets every store the marketplace package supports.
 
 ### 2. Game design document
 - Written from your references into `Docs/<Game>_GDD.md`: overview, core loop, rules, levels, boosters/features, economy, screen flow, art and audio needs, tech, testing, open questions, roadmap summary.
@@ -58,7 +58,7 @@ It asks for the game name and project folder, your references (videos, files, li
 - Creates the Loading (build index 0), Menu and Game scenes, the Assets folder layout and the aspect-ratio canvas setup.
 - Sets portrait, Android and iOS player settings, Sprite Atlas V2 and the localization setup.
 - Writes `CLAUDE.md` = `AGENTS.md`, the docs, graphify and a read-only Sonnet explorer subagent.
-- Checks everything compiles on your Unity version (minimum package and SDK versions for Unity 6.7 are in `reference/unity-6.7-setup.md`).
+- Checks everything compiles (install order, SDK notes and harmless console notices are in `reference/package-setup.md`).
 
 ### 5. Every later step
 1. **Plan:** the feature doc, tests, files, packages added or updated (old → new version), docs to update, assets needed and questions. It waits for your OK.
@@ -154,7 +154,7 @@ unity-game-planning-workflow/
   templates/                     CLAUDE.md, GDD, ROADMAP, PROGRESS, TESTING_STRATEGY,
                                  feature doc, features index, PR template, explorer agent
   reference/
-    unity-6.7-setup.md           minimum package/SDK versions, install order, harmless notices
+    package-setup.md             install order, SDK notes, harmless notices
     save-data-protection.md      back up and restore save data around play-mode runs
     unity-tools.md               Unity MCP, Unity CLI, screenshots
   scripts/

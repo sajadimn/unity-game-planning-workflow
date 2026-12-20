@@ -4,7 +4,7 @@
 
 ## What this project is
 
-- **<Game>**: <one-line pitch>, for <Android / iOS>, <portrait>, built in **Unity <version>** with <URP>.
+- **<Game>**: <one-line pitch>, for <Android / iOS>, <portrait>, built in Unity with <URP>.
 - Built with the `noname-oneup` packages (`LocalPackages/`, latest GitHub releases).
 - Git: <GitHub repo `owner/repo` | local only for now>. Every step is done on its own branch and delivered as a pull request that <user> reviews and merges.
 

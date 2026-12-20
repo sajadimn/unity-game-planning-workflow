@@ -35,11 +35,10 @@ What is needed; every asset is sent by the user or replaced by an approved place
 ## 9. Tech
 ### 9.1 Architecture
 Core (pure C#, `<Game>.Core`) / game layer / tests.
-### 9.2 Unity version and compatibility
-### 9.3 Feature-to-package map
+### 9.2 Feature-to-package map
 | Feature | noname-oneup package | Notes |
 |---|---|---|
-### 9.4 Data and configs
+### 9.3 Data and configs
 `UserData` sections, `<Feature>Configs`, level format.
 
 ## 10. Testing
