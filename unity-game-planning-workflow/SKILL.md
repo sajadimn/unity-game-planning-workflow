@@ -33,7 +33,7 @@ Use this for any new Unity mobile game: writing the GDD, turning it into a roadm
 - **No namespace** in game scripts; assembly names keep the game prefix (`<Game>.Core`). Use `global::Type` when a member hides a type name.
 - One class per file, file name = class name, PascalCase, `[SerializeField] private` fields. Plain data classes of one feature share `<Feature>Models.cs`; a MonoBehaviour or ScriptableObject keeps its own file.
 - No magic numbers in gameplay code: tuning values live in one config.
-- Names: managers `…Manager`, pages `…Page` / `…Controller`, RTL text helpers `RTL…`. A class doing a standard job always has the standard name, never a new one:
+- Names: managers `…Manager`, pages and popups `…Controller` (a `Page` subclass), RTL text helpers `RTL…`. A class doing a standard job always has the standard name, never a new one:
 
   | Job | Name |
   |---|---|
@@ -42,9 +42,11 @@ Use this for any new Unity mobile game: writing the GDD, turning it into a roadm
   | Player data and configs | `UserManager` |
   | Runs the level in the Game scene: sets it up, follows play, decides win or lose, tells the HUD page to show the result | `GameManager` (never `GameController`) |
   | Level loading and progress | `LevelManager` |
-  | The HUD page of the Game scene | `GameUIController` / `GameUIPage` |
+  | The HUD page of the Game scene | `GameUIController` |
+  | Win page | `ResultController` |
+  | Lose page | `LevelFailedController` |
 
-  `…Manager` runs a system; `…Controller` is only for a page, popup or screen (with its `…Page`). Don't put the game's name in a class name.
+  `…Manager` runs a system; `…Controller` is only for a page, popup or screen (a class that inherits `Page`). Don't put the game's name in a class name.
 - When the user sends a code snippet, use it as written (drop comments, camelCase parameters). Where they sent none, copy how the existing methods of that class build their data; don't swap in your own helper.
 - A file that is no longer needed is deleted (git keeps it) and the user is told; never move files to `_Legacy` or any set-aside folder. Move Unity assets with their `.meta` so GUIDs survive.
 - When the user asks to remove unused files, remove only what nothing references (GUIDs in scenes, prefabs, assets, Addressables; names used by code), and remove the folders (and their `.meta`) left empty. Files moved into a `…~` folder need `git add -f` (a global `*~` gitignore would turn the move into a delete).
@@ -345,7 +347,7 @@ Tests (EditMode unless noted):
 ## 10. UI pages (page-manager)
 - Every page, popup and HUD screen is a `Page` subclass from the **page-manager** package: `SetPageEvents()` (button wiring, once), `SetPageProperty()` (references, once), `ShowPage(object data)`, `HidePage(object data)`. Content is the page object's first child.
 - Open and close through `PageManager.Instance`: `ShowPageByName("Result", data: isWinner)`, `ShowPageByName("Settings", saveLast: true)`, `BackToLastPage()`. Popup prefabs in `Prefabs/Resources/PopUps`, page prefabs in `Prefabs/Resources/Pages`.
-- Standard names: HUD `GameUIPage`, win `ResultPage`, lose `LevelFailedPage`, level flow `LevelManager`, debug tools `DevelopMode`. A page built from another page's structure for a different job is named after its new job.
+- Standard names: HUD `GameUIController`, win `ResultController`, lose `LevelFailedController`, level flow `LevelManager`, debug tools `DevelopMode`. A page built from another page's structure for a different job is named after its new job.
 - Buttons are `UIButton` (utility package). Drop TBD parts (coins, ads, boosters, offers) unless the GDD designs them.
 - Visuals: the game's own art and dialog style; ask the user for missing art or a placeholder.
 
