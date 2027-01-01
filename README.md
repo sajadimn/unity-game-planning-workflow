@@ -156,7 +156,7 @@ Every change goes through a pull request and **bumps `version` in `.claude-plugi
 
 A second skill in the same plugin, [`publish-on-bale/SKILL.md`](publish-on-bale/SKILL.md). Ask "publish this game on Bale" and it goes step by step: package and web build, hosting, bot settings, channel and group, payment server, and the move from the test bot to the release bot. It fills one sheet with every name, text, price and link for you to approve, then sets them in Bale through your Chrome.
 
-You create the bot and handle its tokens yourself; the skill never sees or types them.
+It creates the bot too. You copy its tokens into the server's setup yourself; the skill never types or repeats them.
 
 ## What's in this repo
 

@@ -36,7 +36,7 @@ Pictures: icon `<path>`, welcome picture 16:9 `<path>`
 |---|---|---|
 | Package and web build | ⬜ | ⬜ |
 | Hosted, opens over HTTPS | ⬜ | ⬜ |
-| Bot created (user) | ⬜ | ⬜ |
+| Bot created | ⬜ | ⬜ |
 | Name, pictures, texts, category | ⬜ | ⬜ |
 | Main button, input bar button, direct link | ⬜ | ⬜ |
 | Channel and group, linked from the bot | ⬜ | ⬜ |

@@ -6,7 +6,7 @@ Use the browser tools with screenshots, in your own tab. The page is right to le
 
 ## BotFather (`@botfather`)
 
-`/start` → main menu: «ساخت بازوی جدید» (new bot, gives the token: the user does this), «بازوهای من» (my bots) → choose the bot → bot menu:
+`/start` → main menu: «ساخت بازوی جدید» (new bot, see below), «بازوهای من» (my bots) → choose the bot → bot menu:
 
 | Button | For |
 |---|---|
@@ -18,6 +18,16 @@ Use the browser tools with screenshots, in your own tab. The page is right to le
 | «بازیابی توکن», «حذف بازو» | **Never press** |
 
 The last button always goes back. The chat's history can hold the bot's token: don't scroll up, read the whole page's text, or save pictures of it.
+
+### Creating a bot
+
+The steps after the button were not seen yet: read each question, and write the real ones here after the first time.
+
+1. «ساخت بازوی جدید», screenshot, answer its questions (name, username) one at a time.
+2. Sending the last answer brings the token. Put these in **one** batch with no screenshot and no page reading: send the last answer → wait 5 seconds → open `https://web.bale.ai/@<username>` → wait → screenshot.
+3. The new bot's chat opens: it was made. Nothing opens: the username was refused or taken. Agree on another with the user.
+4. Before looking at BotFather again, push the token out of view, again in one batch without a screenshot: open BotFather → send `/start` → «بازوهای من» by its label with the find tool. Take the screenshot only when the menus fill the screen; until then zoom on the lowest menu only.
+5. If the token was seen anyway, don't repeat it. Tell the user, who decides whether to replace it with «بازیابی توکن».
 
 ### «ویرایش بازو»
 

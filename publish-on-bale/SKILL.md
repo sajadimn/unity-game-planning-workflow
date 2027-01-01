@@ -18,14 +18,14 @@ Takes a game from "runs on Android" to "playable in Bale": package, web build, h
 | The user | You |
 |---|---|
 | Signs in to Bale in Chrome | Everything in the sheet: draft names, texts, pictures, settings |
-| Creates the bot («ساخت بازوی جدید»), because the reply shows the token | All bot settings after that, the channel, the group |
-| Gets the wallet token («پرداخت در بازو») | The server's `config.json` with `env:NAME` in place of tokens |
+| Says yes to the sheet | Creates the bot, its settings, the channel, the group |
+| Copies the bot token and gets the wallet token («پرداخت در بازو») when there is a server | The server's `config.json` with `env:NAME` in place of tokens |
 | Buys the server and domain, pastes the tokens into the setup command's hidden prompt | The setup command ready to paste, the game's config, the build and its tests |
 | Pays the test purchase | Checks that the item arrived |
 
 **Tokens:** they live only in BotFather and on the server. Never ask for one in chat, type one, read one aloud, or put one in the game, the repo or a command line. If a token reaches the chat or git, tell the user to replace it with «بازیابی توکن» in BotFather. Never press «بازیابی توکن» or «حذف بازو» yourself: the first breaks the running server, the second deletes the bot.
 
-**One approval for the setup:** show the filled sheet and get one clear yes for the public parts: names, usernames, texts, pictures, creating the channel and group, adding the bot as admin. That yes covers what the sheet lists. Ask again for anything not in it, and for every post or message to real people.
+**One approval for the setup:** show the filled sheet and get one clear yes for the public parts: names, usernames, texts, pictures, creating the bot, channel and group, adding the bot as admin. That yes covers what the sheet lists. Ask again for anything not in it, and for every post or message to real people.
 
 ## Steps
 
@@ -71,7 +71,7 @@ All of it on a branch, as a PR.
 - Open the address in a browser before giving it to BotFather.
 
 ### 4. Create the bot
-The user opens `@botfather` → «ساخت بازوی جدید», enters the name and a username from the sheet, and keeps the token private. They tell you only the username. Then set, using `reference/bale-web.md`:
+After the yes, create it with the name and username from the sheet. BotFather's reply shows the token, so follow "Creating a bot" in `reference/bale-web.md` exactly: it keeps that message off your screen. The user copies the token from BotFather themselves when the server is set up. Then set:
 1. Name, profile picture, description, welcome text, welcome picture (16:9), category «سرگرمی».
 2. Main mini app button: the game's address.
 3. Input bar button: the same address, text «باز کردن».
