@@ -11,6 +11,7 @@ The skill is [`unity-game-planning-workflow/SKILL.md`](unity-game-planning-workf
 - [Rules it follows](#rules-it-follows)
 - [Files it creates](#files-it-creates)
 - [Changing the skill](#changing-the-skill)
+- [Publishing on Bale](#publishing-on-bale)
 - [What's in this repo](#whats-in-this-repo)
 
 ## Install
@@ -151,6 +152,12 @@ It never makes art or sound. When a step needs an asset it asks you to send it o
 
 Every change goes through a pull request and **bumps `version` in `.claude-plugin/plugin.json`**: Claude Code only updates an installed plugin when its version goes up.
 
+## Publishing on Bale
+
+A second skill in the same plugin, [`publish-on-bale/SKILL.md`](publish-on-bale/SKILL.md). Ask "publish this game on Bale" and it goes step by step: package and web build, hosting, bot settings, channel and group, payment server, and the move from the test bot to the release bot. It fills one sheet with every name, text, price and link for you to approve, then sets them in Bale through your Chrome.
+
+You create the bot and handle its tokens yourself; the skill never sees or types them.
+
 ## What's in this repo
 
 ```
@@ -165,5 +172,9 @@ unity-game-planning-workflow/
   scripts/
     unity_mcp.py                 call the Unity MCP server directly
     unity_run_tests.sh           run Unity tests through it and wait for the result
+publish-on-bale/
+  SKILL.md                       the steps, who does what, common mistakes
+  reference/bale-web.md          BotFather, channel and group screens
+  templates/BALE_SHEET.md        names, texts, prices and status of one game
 .claude-plugin/                  plugin and marketplace manifests
 ```

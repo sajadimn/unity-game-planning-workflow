@@ -1,12 +1,13 @@
 {
   "name": "unity-game-planning-workflow",
-  "version": "1.2.2",
-  "description": "Plan and develop a Unity mobile game: GDD, step-by-step roadmap, feature docs, noname-oneup packages, UserManager/LoadingManager, plan-first branch-per-step workflow.",
+  "version": "1.3.0",
+  "description": "Plan and develop a Unity mobile game: GDD, step-by-step roadmap, feature docs, noname-oneup packages, UserManager/LoadingManager, plan-first branch-per-step workflow. Also publishes a game on Bale: bot, channel, group, web build, payments.",
   "author": {
     "name": "sajadimn"
   },
   "repository": "https://github.com/sajadimn/unity-game-planning-workflow",
   "skills": [
-    "./unity-game-planning-workflow"
+    "./unity-game-planning-workflow",
+    "./publish-on-bale"
   ]
 }
