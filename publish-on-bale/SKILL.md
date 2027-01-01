@@ -37,11 +37,33 @@ Do them in order and tick each one in the sheet. Start at the first one that is 
 - **Prices in toman** for each product. The config takes **rials (toman × 10)**. A missing price becomes a question, never a guess.
 
 ### 2. Prepare the game
-1. Bring in `noname-oneup-bale` and what its README lists, latest releases, through a branch and a PR.
-2. Text through Unity Localization needs the localization package's web start scene, or a web build starts with no texts or fonts. An old project with its own copy of that code makes its own start scene.
-3. Ads have no network in Bale: hide every "watch ad" offer in web builds.
-4. Put the bot's username in `OneUp/Bale/Config`.
-5. Build with the build pipeline's `BaleWeb` config and play the real build in Chrome: first screen, Persian text, tutorial, shop, a reload that keeps the save. The Editor does not show web faults.
+All of it on a branch, as a PR.
+1. **Unity:** the project's Editor version needs its Web Build Support module. Ask before installing it.
+2. **Packages**, latest releases, each with the dependencies its README lists:
+
+   | Package | Gives |
+   |---|---|
+   | `noname-oneup-bale` | Player, invites, web page, the server, saves, weekly list |
+   | `noname-oneup-build-pipeline` | `Web_Bale` and `Dev_Bale` builds, smaller textures, start scene first |
+   | `noname-oneup-marketplace` | Bale wallet as a store, when the game sells things |
+   | `noname-oneup-localization` | Web start scene, when the game uses Unity Localization |
+
+   An older game that has one of these as its own code keeps it: list what is missing for web and ask the user.
+3. **Settings:** the bot's username in `OneUp/Bale/Config`; the `BALE` define in the build config; `priceType` IRR in `BaleStoreConfig`.
+4. **Start scene:** create it from `OneUp/Localization`. Without it a web build starts with no texts or fonts.
+5. **Game code:**
+
+   | Part | What the game does |
+   |---|---|
+   | Ads | Hides every "watch ad" offer in web builds: Bale has no ad network |
+   | Shop | Uses the same store ids in Bale. Without a price the button shows the store warning and can't be pressed |
+   | Waiting | No `Task.Delay` and no synchronous loading: both hang or fail on the web |
+   | Cloud save (server) | Lists its save files for `BaleSaves`, loads the newer one at start, shows `BaleSaveQuestion`. What was paid for survives either answer |
+   | Weekly list (server) | Sends its points to `BaleWeeklyList` and shows the rows on a page |
+   | Late purchases (server) | Gives the item when the purchase arrives at the next start |
+
+   Write the server parts now even if the server comes later: they stay off while the config has no server.
+6. **Build** `Web_Bale` and play the real build in Chrome: first screen, Persian text, tutorial, shop, a reload that keeps the save. The Editor does not show web faults.
 
 ### 3. Host the web build
 - Any HTTPS host that sends no `X-Frame-Options`. For a test, GitHub Pages works: a **public** repo with the build in the root and an empty `.nojekyll`. Tell the user it is public and ask first. For release prefer a host in Iran.
